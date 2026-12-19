@@ -14,6 +14,7 @@ Yeni dizayn şəkil, CSS və ya JS faylını ayrıca istəyirsə, bilin: server 
 |---|---|---|
 | `POST /ui/turn` | `{"message": "...", "fixture": "split"}` | Söhbətin ilk mesajı |
 | `POST /ui/turn` | `{"message": "...", "session_id": "..."}` | Sonrakı mesajlar |
+| `GET /ui/preview?fixture=split` | yoxdur | Açılışda balansı göstərmək. Yalnız oxuyur, söhbət yaratmır |
 | `POST /ui/repeat` | `{"session_id": "..."}` | Son sorğunu eynilə təkrarlamaq. İkinci ödəniş yaranmır |
 
 `fixture` sınaq hesabıdır: `split`, `standard`, `exact`, `wallet`, `low`, `blocked`, `used94`, `used95`, `weekly`, `offline`, `reject_once`, `lost_once`.
@@ -147,10 +148,8 @@ Səhifə `/chat` ünvanını birbaşa çağırmamalıdır, o, təşkilatçı ü�
 
 ## Yaxşılaşdırmaq üçün tapdıqlarımız
 
-1. Açılışda balans yerində cizgi, ortada boş ekran görünür.
-2. Alışdan sonra aydın nəticə yoxdur: balansın əvvəl və sonra necə dəyişdiyi görünmür.
-3. Təsdiq və ya imtinadan sonra köhnə təklifin bağlandığı yazılmır.
-4. Mənbələr bağlı halda yalnız kod kimi görünür, adları yoxdur.
-5. Sınaq düymələri (sınaq hesabı, təkrar sorğu, texniki görünüş) müştəri düymələri ilə qarışıb.
+1. Alışdan sonra aydın nəticə yoxdur: balansın əvvəl və sonra necə dəyişdiyi görünmür (telefonda balans menyudadır).
+2. Təsdiq və ya imtinadan sonra köhnə təklifin bağlandığı yazılmır, düymələr sadəcə solur.
+3. Mənbələr bağlı halda yalnız kod kimi görünür, adları yoxdur.
 
 Münsiflər müştəri təcrübəsinə 15 bal verir: tapşırığın rahat tamamlanması, ödəniş bölgüsünün aydınlığı, mənbələrin görünməsi və təbii Azərbaycan dili.

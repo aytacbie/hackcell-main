@@ -186,3 +186,16 @@ def ui_repeat(t: UiRepeat):
 @app.get("/")
 def page():
     return FileResponse(HERE / "static" / "index.html", headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/ui/preview")
+def preview(fixture: str = "split"):
+    """Read-only initial values for local practice. No token or session created."""
+    if not PRACTICE or fixture not in FIXTURES:
+        return JSONResponse({"error": "unavailable"}, status_code=404)
+    a = json.loads((HERE / "accounts.json").read_text(encoding="utf-8"))[fixture]
+    return {"tariff": KB.get(a["tariff"], {}).get("title", a["tariff"]),
+            "line": a["line_status"], "roaming": a["roaming_active"],
+            "mobile_q": a["mobile_q"], "wallet_q": a["wallet_q"], "purchases": 0,
+            "packs": [{**p, "gb": PACKS[p["pack_id"]][0], "days": PACKS[p["pack_id"]][1]}
+                      for p in a["packs"]]}

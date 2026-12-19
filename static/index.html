@@ -1,130 +1,1238 @@
 <!doctype html>
 <html lang="az">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hackcell köməkçi</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232b0f45'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23c9a6ee' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='4.5' fill='%23fff'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{--deep:#2b0f45;--deep2:#3d1a5f;--soft:#c9a6ee;--mobile:#7a3fb8;--wallet:#f2603c;--bg:#fff;--ink:#20142b;--mute:#6b5f76;--line:#e7dff0;--tint:#f5f0fa}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-html,body{height:100%;margin:0}
-body{display:grid;grid-template-columns:332px minmax(0,1fr);background:var(--bg);color:var(--ink);font:16px/1.5 Inter,"Segoe UI",system-ui,sans-serif}
-button,input,select{font:inherit;color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:3px solid var(--wallet);outline-offset:2px}
-aside{background:var(--deep);color:#fff;padding:24px;overflow-y:auto;display:flex;flex-direction:column;gap:22px}
-.brand{display:flex;align-items:center;gap:12px}.brand svg{width:44px;flex:none}.brand b{font-size:26px;font-weight:600;line-height:1}
-.brand span,aside dt,.small{color:var(--soft);font-size:14px}
-.money{display:grid;gap:14px}.money p{margin:0;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft)}
-.money strong{display:block;font-size:36px;font-weight:500;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.dot{width:11px;height:11px;border-radius:3px;background:var(--mobile);flex:none}.dot.w{background:var(--wallet)}
-aside .dot{background:#b07be6}aside .dot.w{background:var(--wallet)}
-dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:15px}dd{margin:0;text-align:right}
-.pack{background:var(--deep2);border-radius:10px;padding:12px 14px;font-size:15px}.pack+.pack{margin-top:8px}
-.track{height:6px;border-radius:3px;background:#5d3785;margin-top:8px;overflow:hidden}.track i{display:block;height:100%;background:#fff}
-aside .end{margin-top:auto;display:grid;gap:10px}
-select{width:100%;min-height:44px;border-radius:10px;border:1px solid #6d4a92;background:var(--deep2);color:#fff;padding:0 10px}
-.ghost{min-height:44px;border-radius:10px;border:1px solid #6d4a92;background:none;color:#fff;padding:0 14px}
-main{display:flex;flex-direction:column;height:100%;overflow:hidden}
-#log{flex:1;overflow-y:auto;padding:28px max(20px,calc((100% - 760px)/2));display:flex;flex-direction:column;gap:16px}
-.me{align-self:flex-end;background:var(--mobile);color:#fff;border-radius:18px 18px 4px 18px;padding:10px 16px;max-width:82%;overflow-wrap:anywhere}
-.bot{align-self:flex-start;max-width:92%;display:grid;gap:10px}
-.bot>p{margin:0;background:var(--tint);border-radius:4px 18px 18px 18px;padding:12px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
-.wait i{display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:50%;background:var(--mobile);animation:b 1s infinite alternate}.wait i:nth-child(2){animation-delay:.2s}.wait i:nth-child(3){animation-delay:.4s}
-@keyframes b{to{opacity:.2}}@media(prefers-reduced-motion:reduce){.wait i{animation:none}}
-.offer{border:2px solid var(--mobile);border-radius:14px;padding:16px;display:grid;gap:12px}
-.offer h2{margin:0;font-size:22px;font-weight:600;display:flex;justify-content:space-between;gap:12px}
-.split{display:flex;height:34px;border-radius:8px;overflow:hidden;color:#fff;font-size:14px;font-weight:500}
-.split span{background:var(--mobile);display:grid;place-items:center;white-space:nowrap;overflow:hidden}.split .w{background:#c9431f}
-.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--mute)}.legend span{display:flex;align-items:center;gap:6px}.legend .w{background:#c9431f}
-.row{display:flex;flex-wrap:wrap;gap:10px}
-.money3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.money3 div{background:var(--tint);border-radius:10px;padding:10px 12px;font-size:14px;color:var(--mute)}
-.money3 b{display:block;font-size:20px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}.money3 div:last-child{background:#fdeae4}.money3 div:last-child b{color:#b5371a}
-.svc{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}.svc p{margin:0;flex:1 1 220px}.svc b{display:block}.svc span{font-size:14px;color:var(--mute)}
-.copy{min-height:44px;border-radius:10px;border:2px solid var(--mobile);background:none;color:var(--mobile);font-weight:600;padding:0 14px;font-size:14px}.hint{margin:0;font-size:14px;color:var(--mute)}
-.yes,.no{min-height:46px;border-radius:10px;padding:0 20px;font-weight:600;border:2px solid var(--mobile)}.yes{background:var(--mobile);color:#fff}.no{background:none;color:var(--mobile)}
-button:disabled{opacity:.45;cursor:default}
-details{font-size:14px;color:var(--mute)}summary{cursor:pointer;min-height:28px;display:list-item}
-details div{border-left:2px solid var(--line);padding-left:12px;margin-top:8px;color:var(--ink)}details b{color:var(--mobile)}
-.trace{font-size:13px;color:var(--mute);display:none}body.tech .trace{display:block}
-footer{border-top:1px solid var(--line);padding:12px max(20px,calc((100% - 760px)/2)) 16px;display:grid;gap:10px}
-.tips{display:flex;gap:8px;overflow-x:auto;padding:3px;scrollbar-width:none}.tips button,.tools button{flex:none;border:1px solid var(--line);background:#fff;border-radius:22px;min-height:40px;padding:0 14px;font-size:14px}
-form{display:flex;gap:10px}form input{flex:1;min-height:48px;border-radius:12px;border:2px solid var(--line);padding:0 16px}form input:focus{border-color:var(--mobile);outline:none}
-form button{min-height:48px;border:0;border-radius:12px;background:var(--mobile);color:#fff;font-weight:600;padding:0 22px}
-.tools{display:flex;flex-wrap:wrap;gap:8px}.tools button{min-height:36px;color:var(--mute)}
-@media(max-width:860px){.bot{max-width:100%;width:100%}.money3{grid-template-columns:repeat(3,auto);gap:6px}.money3 div{padding:8px 7px;font-size:13px}.money3 b{font-size:15px;white-space:nowrap}.offer{padding:14px 12px}body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
-aside{padding:14px 16px;gap:12px;max-height:46vh}.brand svg{width:32px}.brand b{font-size:20px}.brand span{display:none}
-.money{grid-template-columns:1fr 1fr}.money strong{font-size:26px}aside .end{grid-template-columns:1fr auto;margin:0}aside dl,aside .small{display:none}.pack{padding:8px 12px}#log{padding-top:16px}}
-</style>
-</head>
-<body>
-<aside aria-label="Hesab">
-  <div class="brand"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="none" stroke="#6d4a92" stroke-width="2"/><circle cx="22" cy="22" r="14" fill="none" stroke="#c9a6ee" stroke-width="2"/><circle cx="22" cy="22" r="7.5" fill="#fff"/></svg><div><b>Hackcell</b><br><span>Fakturasız xətt köməkçisi</span></div></div>
-  <div class="money"><div><p><i class="dot"></i>Mobil balans</p><strong id="mobile">—</strong></div><div><p><i class="dot w"></i>HackProp Wallet</p><strong id="wallet">—</strong></div></div>
-  <dl><dt>Tarif</dt><dd id="tariff">—</dd><dt>Xətt</dt><dd id="line">—</dd><dt>Rominq</dt><dd id="roaming">—</dd><dt>Alış sayı</dt><dd id="buys">0</dd></dl>
-  <div id="packs"></div>
-  <div class="end"><label class="small" for="fixture">Sınaq hesabı</label>
-  <select id="fixture"><option value="split">6 AZN balans, 5 AZN pulqabı</option><option value="standard">15 AZN balans</option><option value="exact">4 AZN balans, 3 AZN pulqabı</option><option value="wallet">Yalnız pulqabı, 12 AZN</option><option value="low">Cəmi 3,99 AZN</option><option value="blocked">Birtərəfli bağlı xətt</option><option value="used94">6 GB paket, 94% istifadə</option><option value="used95">6 GB paket, 95% istifadə</option><option value="weekly">Aktiv həftəlik paket</option><option value="offline">Rominq bağlı</option><option value="reject_once">İlk alış rədd edilir</option><option value="lost_once">Alışın cavabı itir</option></select>
-  <button class="ghost" id="fresh">Yeni söhbət</button></div>
-</aside>
-<main>
-  <div id="log" role="log" aria-live="polite"></div>
-  <footer>
-    <div class="tips" id="tips"></div>
-    <form id="form"><input id="text" autocomplete="off" maxlength="2000" placeholder="Sualınızı yazın" aria-label="Mesaj"><button id="send">Göndər</button></form>
-    <div class="tools"><button id="repeat" type="button" disabled>Son sorğunu təkrarla</button><button id="summary" type="button" disabled>Operator üçün xülasə</button><button id="tech" type="button" aria-pressed="false">Texniki görünüş</button></div>
-  </footer>
-</main>
-<script>
-{
-const $=id=>document.getElementById(id),azn=q=>(q/100).toFixed(2).replace('.',',')+' AZN';
-const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
-const tips=['28 günlük 3 GB internet al','Balansımdan hər gün 35 qəpik gedir','Paket yenilənməsin, amma qalan interneti itirməyim','Xaricdəyəm, şəbəkə yoxdur'];
-let sid=null,busy=false,last=null,said=[];
-const add=n=>{$('log').append(n);$('log').scrollTop=$('log').scrollHeight;return n};
-const account=a=>{if(!a)return;last=a;$('mobile').textContent=azn(a.mobile_q);$('wallet').textContent=azn(a.wallet_q);$('tariff').textContent=a.tariff;
-  $('line').textContent=a.line==='active'?'Açıq':'Birtərəfli bağlı';$('roaming').textContent=a.roaming?'Aktiv':'Bağlı';$('buys').textContent=a.purchases;
-  $('packs').replaceChildren(...a.packs.map(p=>{const d=el('div','pack',`${p.gb} GB, ${p.days} gün`),t=el('div','track'),i=el('i');i.style.width=p.used_pct+'%';t.append(i);d.append(el('div','small',`${p.used_pct}% istifadə edilib, ${p.auto_renew?'avtomatik yenilənir':'yenilənmir'}`),t);return d}))};
-const offer=o=>{const c=el('section','offer'),h=el('h2');h.append(el('span','',`${o.gb} GB, ${o.days} gün`),el('span','',azn(o.price_q)));
-  const s=el('div','split'),l=el('div','legend');
-  for(const [q,k,n] of [[o.mobile_q,'','Mobil balans'],[o.wallet_q,'w','Pulqabı']]){if(!q)continue;const b=el('span',k,azn(q));b.style.width=100*q/o.price_q+'%';s.append(b);const g=el('span');g.append(el('i','dot '+k),`${n} ${azn(q)}`);l.append(g)}
-  const r=el('div','row'),y=el('button','yes','Təsdiq edirəm'),n=el('button','no','İmtina');y.onclick=()=>send('Təsdiq edirəm');n.onclick=()=>send('İmtina edirəm');r.append(y,n);
-  c.append(h,s,l,el('div','small','Avtomatik yenilənir. Əsas tarif dəyişmir.'),r);c.querySelector('.small').style.color='var(--mute)';return c};
-const copy=async(t,b)=>{const old=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Kopyalandı'}catch{b.textContent=t}setTimeout(()=>b.textContent=old,2500)};
-const stopRow=(name,s,label)=>{const r=el('div','svc'),p=el('p');p.append(el('b','',name),el('span','',s.copy?(s.to?`${s.to} nömrəsinə “${s.copy}” göndərin`:`${s.copy} kodunu yığın`):s.stop));r.append(p);
-  if(s.copy){const b=el('button','copy',label||(s.to?'SMS mətnini kopyala':'Kodu kopyala'));b.type='button';b.onclick=()=>copy(s.copy,b);r.append(b)}return r};
-const detective=k=>{const c=el('section','offer'),h=el('h2');h.append(el('span','','Pulum hara gedir?'));const m=el('div','money3');
-  for(const [t,q] of k.period==='daily'?[['Gündə',k.amount_q],['30 gündə',k.month_q],['İldə',k.year_q]]:[['Ayda',k.amount_q],['6 ayda',k.amount_q*6],['İldə',k.year_q]]){const d=el('div','',t);d.append(el('b','',azn(q)));m.append(d)}
-  c.append(h,m);
-  if(k.certain_name)c.append(el('p','hint','Dediyiniz məlumata uyğun gələn abunəlik:'));else c.append(el('p','hint',k.together?'Bu xidmətlər birlikdə həmin məbləği verir:':k.options.length>1?'Ehtimal olunan abunəliklər:':'Ehtimal olunan abunəlik:'));
-  k.options.forEach((o,i)=>{if(k.together&&k.options.length>1)c.append(el('b','',`${i+1}-ci variant`));for(const s of o)c.append(stopRow(`${s.name}, ${azn(s.price_q)}`,s))});
-  if(k.more)c.append(el('p','hint',`Daha ${k.more} variant var. SMS-dəki adı və ya nömrəni yazın.`));
-  if(k.all){c.append(stopRow(`${k.all.provider}: hamısını dayandırmaq`,k.all));c.append(el('p','hint',`Yuxarıdakı mesaj yalnız bir xidməti dayandırır. Bu isə ${k.all.provider} şirkətinin nömrənizdəki bütün xidmətlərini dayandırır.`))}
-  c.append(el('p','hint','Hesabda çıxılma tarixçəsi görünmür, ona görə bu, ehtimaldır. Abunəliyi Hackcell ləğv etmir, mesajı və ya kodu özünüz göndərin.'));return c};
-const bot=d=>{const b=el('div','bot');b.append(el('p','',d.reply));if(d.offer)b.append(offer(d.offer));if(d.card)b.append(detective(d.card));
-  if(d.sources.length){const t=el('details');t.append(el('summary','','Mənbələr: '+d.sources.map(s=>s.id).join(', ')));for(const s of d.sources){const v=el('div');v.append(el('b','',`${s.id} ${s.title}`),el('br'),s.text);t.append(v)}b.append(t)}
-  if(d.trace){const t=d.trace;b.append(el('div','trace',d.repeated?'Təkrar sorğu: saxlanmış cavab qaytarıldı, yeni əməliyyat yoxdur.':`Mühərrik: ${t.engine==='llm'?t.model:t.engine==='code'?'qayda kodu':'ehtiyat rejim'}. Qərar: ${t.action}${t.consent&&t.consent!=='none'?', razılıq: '+t.consent:''}${t.pack&&t.pack!=='none'?', paket: '+t.pack:''}. ${t.ms} ms.`))}
-  add(b)};
-const lock=v=>{busy=v;$('send').disabled=v;$('repeat').disabled=v||!sid;$('summary').disabled=v||!sid;document.querySelectorAll('.yes,.no').forEach(b=>b.disabled=true)};
-const post=async(url,body)=>{lock(true);const w=add(el('div','bot')),p=el('p','wait');p.append(el('i'),el('i'),el('i'));p.setAttribute('aria-label','Hackcell yazır');w.append(p);
-  try{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw r.status;const d=await r.json();sid=d.session_id;w.remove();account(d.account);lock(false);bot(d)}
-  catch(e){w.remove();lock(false);const b=el('div','bot');b.append(el('p','',e===429?'Çox sürətli yazırsınız. Bir dəqiqə sonra davam edin.':e===503?'Səhifənin gündəlik sınaq limiti dolub.':'Serverə qoşula bilmədim. Serverin işlədiyini yoxlayıb yenidən cəhd edin.'));add(b)}};
-const send=m=>{m=m.trim();if(!m||busy)return;said.push(m);add(el('div','me',m));$('text').value='';$('tips').hidden=true;post('/ui/turn',sid?{message:m,session_id:sid}:{message:m,fixture:$('fixture').value});$('text').focus()};
-const fresh=()=>{if(busy)return;sid=null;last=null;said=[];$('log').replaceChildren();for(const k of ['mobile','wallet','tariff','line','roaming'])$(k).textContent='—';$('buys').textContent=0;$('packs').replaceChildren();lock(false);$('tips').hidden=false;
-  const b=el('div','bot');b.append(el('p','','Salam, mən Hackcell. Paket seçməyə, balansı yoxlamağa və xidmət problemini həll etməyə kömək edirəm. Ödəniş yalnız sizin təsdiqinizdən sonra olur.'));add(b)};
-$('tips').append(...tips.map(t=>{const b=el('button','',t);b.type='button';b.onclick=()=>send(t);return b}));
-$('form').onsubmit=e=>{e.preventDefault();send($('text').value)};
-$('fresh').onclick=fresh;$('fixture').onchange=fresh;
-$('repeat').onclick=()=>{if(sid&&!busy)post('/ui/repeat',{session_id:sid})};
-$('summary').onclick=async()=>{const a=last,t=`Müraciət: ${said.slice(-3).join(' / ')}\nTarif: ${a?.tariff}. Xətt: ${a?.line==='active'?'açıq':'birtərəfli bağlı'}. Rominq: ${a?.roaming?'aktiv':'bağlı'}.\nMobil balans ${azn(a?.mobile_q||0)}, pulqabı ${azn(a?.wallet_q||0)}. Alış sayı: ${a?.purchases}.`;
-  let ok=true;try{await navigator.clipboard.writeText(t)}catch{ok=false}const b=el('div','bot');b.append(el('p','',(ok?'Xülasə kopyalandı. Onlayn dəstəkdə “Operator” yazıb göndərin.\n\n':'Bu xülasəni onlayn dəstəyə göndərin.\n\n')+t));add(b)};
-$('tech').onclick=()=>{const on=document.body.classList.toggle('tech');$('tech').setAttribute('aria-pressed',on)};
-fresh();
-}
-</script>
-</body>
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>Hackcell · Mobil köməkçi</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      --p: #6b39df;
+      --line: #e8e6f0;
+      --mute: #69677e;
+      --bg: #fafaff;
+      --ink: #201d37;
+      --white: #fff;
+      --tint: #f1edff;
+    }
+    body {
+      margin: 0;
+      color: var(--ink);
+      font:
+        15px/1.5 "Segoe UI",
+        Arial,
+        sans-serif;
+      display: flex;
+      height: 100dvh;
+      background: var(--bg);
+    }
+    body.dark {
+      --p: #b49aff;
+      --ink: #f6f4ff;
+      --white: #211f30;
+      --line: #39344b;
+      --bg: #171520;
+      --mute: #bab5ce;
+      --tint: #34294c;
+      color-scheme: dark;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      min-width: 0;
+    }
+    button,
+    summary,
+    select {
+      cursor: pointer;
+    }
+    button {
+      border: 0;
+      background: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border-radius: 12px;
+      padding: 10px;
+      font-weight: 600;
+      transition: 0.16s;
+    }
+    button:hover {
+      background: var(--tint);
+      color: var(--p);
+    }
+    button:disabled {
+      opacity: 0.48;
+      cursor: default;
+    }
+    svg {
+      width: 20px;
+      height: 20px;
+      flex: none;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    aside {
+      width: 298px;
+      flex: none;
+      background: var(--white);
+      border-right: 1px solid var(--line);
+      padding: 0 22px 20px;
+      display: flex;
+      flex-direction: column;
+      overflow: auto;
+    }
+    .brand,
+    header,
+    .row,
+    h2,
+    .legend,
+    .svc {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand,
+    header {
+      height: 76px;
+      flex: none;
+    }
+    .brand {
+      justify-content: flex-start;
+      font-size: 24px;
+      font-weight: 750;
+      letter-spacing: -1px;
+    }
+    .brand > svg {
+      stroke-width: 7;
+      width: 36px;
+      height: 36px;
+      color: var(--p);
+    }
+    .brand button {
+      margin-left: auto;
+    }
+    #fresh,
+    .yes,
+    #send {
+      background: linear-gradient(115deg, #8050f8, #6029d3);
+      color: white;
+      box-shadow: 0 4px 10px #6833df20;
+    }
+    #fresh:hover,
+    .yes:hover,
+    #send:hover {
+      filter: brightness(1.1);
+    }
+    #fresh {
+      padding: 13px;
+    }
+    .label {
+      margin: 30px 0 12px;
+      font-size: 12px;
+      color: var(--mute);
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .balance {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      flex: none;
+      background: linear-gradient(120deg, #5222c0, #8145f6 70%, #995aff);
+      color: white;
+      border-radius: 18px;
+      padding: 17px 18px;
+      font-size: 14px;
+    }
+    .balance:after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: repeating-radial-gradient(
+        ellipse 85% 84% at 119% 109%,
+        transparent 0 6px,
+        #ffffff29 7px,
+        transparent 8px
+      );
+      mask-image: linear-gradient(105deg, transparent 28%, black);
+    }
+    #mobile {
+      display: block;
+      font-weight: 650;
+      font-size: 28px;
+      letter-spacing: -0.7px;
+      margin: 3px 0 13px;
+    }
+    .balance .row {
+      border-top: 1px solid #ffffff40;
+      padding-top: 11px;
+    }
+    .info {
+      font-size: 14px;
+      padding: 12px 2px;
+    }
+    .info .row {
+      padding: 7px 0;
+      color: var(--mute);
+    }
+    .info b {
+      color: var(--ink);
+      font-weight: 600;
+      text-align: right;
+    }
+    .track,
+    .split {
+      display: flex;
+      overflow: hidden;
+      border-radius: 15px;
+      background: var(--tint);
+      height: 7px;
+      margin: 10px 0;
+    }
+    .track i,
+    .split span,
+    .dot {
+      background: #7643eb;
+    }
+    .pack {
+      font-weight: 600;
+      margin-top: 9px;
+    }
+    .small,
+    .hint,
+    details,
+    .trace,
+    footer {
+      font-size: 13px;
+      color: var(--mute);
+      font-weight: 400;
+    }
+    .tools {
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+    .tools button {
+      justify-content: flex-start;
+      font-size: 14px;
+      width: 100%;
+    }
+    .tools svg {
+      color: var(--mute);
+    }
+    select {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 13px;
+      margin-top: 6px;
+    }
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: radial-gradient(
+        ellipse at 50% 39%,
+        #a188ff16,
+        transparent 65%
+      );
+    }
+    header {
+      padding: 0 32px;
+      border-bottom: 1px solid var(--line);
+      background: var(--white);
+    }
+    header strong {
+      font-size: 17px;
+    }
+    .badge {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--tint);
+      padding: 5px 11px;
+      border-radius: 20px;
+      color: var(--p);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge:before {
+      content: "";
+      border-radius: 50%;
+      width: 7px;
+      height: 7px;
+      background: currentColor;
+    }
+    #log {
+      overflow: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 24px max(24px, calc((100% - 760px) / 2));
+      overflow-wrap: anywhere;
+    }
+    #log > * {
+      flex: none;
+    }
+    #welcome {
+      margin: auto;
+      text-align: center;
+      width: min(650px, 100%);
+      padding: 10px 0;
+    }
+    #orb {
+      width: 122px;
+      height: 100px;
+      stroke: none;
+    }
+    h1 {
+      font-size: clamp(28px, 3vw, 40px);
+      margin: 12px 0 6px;
+      letter-spacing: -1.4px;
+      line-height: 1.2;
+    }
+    em {
+      font-style: normal;
+      color: var(--p);
+    }
+    #welcome p {
+      color: var(--mute);
+      font-size: 17px;
+      margin: 0;
+    }
+    #tips {
+      margin-top: 34px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 13px;
+    }
+    #tips button,
+    .bot,
+    .offer,
+    form {
+      border: 1px solid var(--line);
+      background: var(--white);
+      box-shadow: 0 3px 9px #35206e05;
+      border-radius: 18px;
+    }
+    #tips button {
+      padding: 18px 15px;
+      text-align: left;
+      justify-content: flex-start;
+      gap: 13px;
+      font-size: 15px;
+    }
+    #tips button:hover {
+      border-color: #af95fa;
+      transform: translateY(-2px);
+    }
+    #tips small {
+      display: block;
+      margin-top: 3px;
+      font-size: 13px;
+      color: var(--mute);
+      font-weight: 400;
+    }
+    #tips button:after {
+      content: "↗︎";
+      margin-left: auto;
+      align-self: flex-start;
+      color: var(--mute);
+      font-weight: 400;
+    }
+    .icon {
+      display: grid;
+      place-items: center;
+      border-radius: 13px;
+      width: 42px;
+      height: 42px;
+      flex: none;
+    }
+    .bottom {
+      padding: 10px 24px 18px;
+    }
+    form {
+      display: flex;
+      align-items: center;
+      padding: 11px 12px 11px 22px;
+      gap: 8px;
+      max-width: 760px;
+      margin: auto;
+      box-shadow: 0 6px 26px #4623880c;
+      border-radius: 22px;
+    }
+    form:focus-within {
+      border-color: var(--p);
+    }
+    input {
+      flex: 1;
+      border: 0;
+      outline: 0;
+      background: none;
+      font-size: 16px;
+    }
+    input::placeholder {
+      color: var(--mute);
+    }
+    #send {
+      width: 45px;
+      height: 45px;
+      border-radius: 15px;
+    }
+    footer {
+      text-align: center;
+      margin-top: 12px;
+      font-size: 12px;
+    }
+    .me,
+    .bot {
+      padding: 14px 18px;
+      margin: 8px 0;
+      white-space: pre-wrap;
+      max-width: 92%;
+      align-self: start;
+    }
+    .me {
+      background: #6936db;
+      color: white;
+      align-self: end;
+      border-radius: 19px 19px 4px 19px;
+    }
+    .bot {
+      border-bottom-left-radius: 4px;
+    }
+    .bot > p {
+      margin: 0;
+    }
+    .offer {
+      padding: 16px;
+      background: var(--bg);
+      margin-top: 14px;
+      white-space: normal;
+    }
+    h2 {
+      font-size: 17px;
+      margin: 0 0 12px;
+    }
+    .w {
+      background: #16b9a2 !important;
+    }
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+    .legend {
+      font-size: 14px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+    .offer .row {
+      margin-top: 13px;
+      flex-wrap: wrap;
+    }
+    .offer button {
+      flex: auto;
+    }
+    .no,
+    .copy {
+      background: var(--white);
+      border: 1px solid var(--line);
+    }
+    .money3 {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+    .money3 div {
+      background: var(--tint);
+      border-radius: 10px;
+      padding: 10px;
+      flex: auto;
+    }
+    .money3 b,
+    .svc span {
+      display: block;
+    }
+    .svc {
+      border-top: 1px solid var(--line);
+      font-size: 14px;
+      flex-wrap: wrap;
+      padding: 8px 0;
+    }
+    .svc p {
+      margin: 0;
+    }
+    .copy {
+      font-size: 13px;
+    }
+    details,
+    .trace {
+      margin-top: 12px;
+    }
+    summary {
+      color: var(--p);
+      font-weight: 600;
+    }
+    details div {
+      padding-top: 10px;
+    }
+    .trace,
+    .mobile,
+    #shade,
+    [hidden] {
+      display: none;
+    }
+    .tech .trace {
+      display: block;
+    }
+    #tech[aria-pressed="true"] {
+      color: var(--p);
+    }
+    .wait:before {
+      content: "Hackcell yazır…";
+      color: var(--mute);
+    }
+    @media (max-width: 960px) {
+      aside {
+        width: 260px;
+        padding-inline: 15px;
+      }
+      #tips button {
+        padding: 13px;
+        gap: 8px;
+      }
+      #tips button:after {
+        display: none;
+      }
+    }
+    @media (max-width: 830px) {
+      aside {
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 3;
+        width: min(320px, 90vw);
+        display: none;
+      }
+      .open aside,
+      .mobile {
+        display: flex;
+      }
+      .open #shade {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: #10083066;
+        z-index: 2;
+      }
+      header {
+        height: 60px;
+        padding: 0 10px;
+        gap: 3px;
+      }
+      header strong {
+        font-size: 15px;
+      }
+      #log {
+        padding: 14px;
+      }
+      .bottom {
+        padding: 8px 12px 12px;
+      }
+    }
+    @media (max-width: 590px) {
+      #tips {
+        gap: 9px;
+        margin-top: 22px;
+      }
+      #tips button {
+        align-items: start;
+        flex-direction: column;
+        font-size: 14px;
+      }
+      #tips small {
+        font-size: 12px;
+      }
+      .icon {
+        height: 34px;
+        width: 34px;
+        border-radius: 10px;
+      }
+      #orb {
+        height: 76px;
+      }
+      #welcome p {
+        font-size: 15px;
+      }
+      .me,
+      .bot {
+        max-width: 98%;
+        padding: 12px;
+      }
+      .offer {
+        padding: 11px;
+      }
+      form {
+        padding: 8px 9px 8px 15px;
+      }
+      footer {
+        font-size: 11px;
+        margin-top: 7px;
+      }
+      h2 {
+        font-size: 15px;
+        flex-wrap: wrap;
+      }
+    }
+    dialog {
+      background: var(--white);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 22px;
+      width: min(360px, 92vw);
+    }
+    dialog::backdrop {
+      background: #11093566;
+    }
+    dialog input {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+      width: 100%;
+      margin: 10px 0 20px;
+    }
+    dialog input:focus {
+      border-color: var(--p);
+    }
+  </style>
+  <body>
+    <div id="shade"></div>
+    <aside>
+      <div class="brand">
+        <svg viewBox="0 0 36 36" stroke-width="7">
+          <path d="M6 24V13M18 31V5M30 23V12" /></svg
+        >Hackcell<button
+          class="mobile"
+          id="close"
+          aria-label="Bağla"
+          data-i="x"
+        ></button>
+      </div>
+      <button id="fresh" data-i="plus">Yeni söhbət</button>
+      <div class="label">Hesabım</div>
+      <div class="balance">
+        Mobil balans<b id="mobile">—</b>
+        <div class="row">Pulqabı<b id="wallet">—</b></div>
+      </div>
+      <div class="info">
+        <div class="row">Tarif<b id="tariff">—</b></div>
+        <div class="row">Xətt<b id="line">—</b></div>
+        <div class="row">Rominq<b id="roaming">—</b></div>
+        <div class="row">Alış sayı<b id="buys">—</b></div>
+        <div id="packs"></div>
+      </div>
+      <div class="tools">
+        <button id="summary" data-i="copy">Xülasəni kopyala</button>
+        <button id="tech" aria-pressed="false" data-i="code">
+          Texniki məlumat
+        </button>
+        <button id="repeat" data-i="repeat">Son sorğunu təkrarla</button>
+        <label class="small"
+          >Sınaq hesabı · yeni söhbət
+          <select id="fixture">
+            <option value="split">6 AZN balans, 5 AZN pulqabı</option>
+            <option value="standard">15 AZN balans</option>
+            <option value="exact">4 AZN balans, 3 AZN pulqabı</option>
+            <option value="wallet">Yalnız pulqabı, 12 AZN</option>
+            <option value="low">Cəmi 3,99 AZN</option>
+            <option value="blocked">Birtərəfli bağlı xətt</option>
+            <option value="used94">6 GB paket, 94% istifadə</option>
+            <option value="used95">6 GB paket, 95% istifadə</option>
+            <option value="weekly">Aktiv həftəlik paket</option>
+            <option value="offline">Rominq bağlı</option>
+            <option value="reject_once">İlk alış rədd edilir</option>
+            <option value="lost_once">Alışın cavabı itir</option>
+          </select>
+        </label>
+      </div>
+    </aside>
+    <main>
+      <header>
+        <div class="row">
+          <button
+            class="mobile"
+            id="menu"
+            data-i="menu"
+            aria-label="Hesabım"
+          ></button
+          ><strong>Mobil köməkçi</strong>
+        </div>
+        <div class="row">
+          <span class="badge">Sınaq rejimi</span
+          ><button id="theme" aria-label="Mövzunu dəyiş" data-i="moon"></button>
+        </div>
+      </header>
+      <div id="log" role="log" aria-live="polite">
+        <section id="welcome">
+          <svg id="orb" viewBox="0 0 122 100">
+            <defs>
+              <radialGradient id="g" cx=".32" cy=".14" r=".87">
+                <stop stop-color="#ceb7ff" />
+                <stop offset=".45" stop-color="#9765ff" />
+                <stop offset=".84" stop-color="#6329e5" />
+                <stop offset="1" stop-color="#935aff" />
+              </radialGradient>
+              <filter id="blur"><feGaussianBlur stdDeviation="4" /></filter>
+            </defs>
+            <ellipse
+              cx="61"
+              cy="91"
+              rx="30"
+              ry="4"
+              fill="#9259ff"
+              opacity=".32"
+              filter="url(#blur)"
+            />
+            <g transform="rotate(-9 60 45)">
+              <path
+                fill="url(#g)"
+                d="M23 44C23 0 99 0 99 44Q99 80 55 77L37 84Q32 85 34 78L36 69Q23 60 23 44"
+              />
+              <path d="M46 39v9m29-9v9" stroke="white" stroke-width="7" />
+              <path d="M55 52q6 7 12 0" stroke="white" stroke-width="3" />
+            </g>
+            <path
+              fill="#9a68ff"
+              d="M101 3q1 12 12 13-11 1-12 13-1-12-12-13Q100 15 101 3M13 55q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9"
+            />
+            <circle cx="17" cy="26" r="3" fill="#c4a6ff" />
+          </svg>
+          <h1>Salam, mən <em>Hackcell</em></h1>
+          <p>Sizə necə kömək edə bilərəm?</p>
+          <div id="tips"></div>
+        </section>
+      </div>
+      <div class="bottom">
+        <form id="form">
+          <input
+            id="text"
+            maxlength="2000"
+            autocomplete="off"
+            aria-label="Mesaj"
+            placeholder="Mesajınızı yazın…"
+          /><button id="send" aria-label="Göndər" data-i="send"></button>
+        </form>
+        <footer>
+          Ödənişlər şərtidir. Alış yalnız təsdiqinizlə həyata keçirilir.
+        </footer>
+      </div>
+    </main>
+    <dialog id="charge" aria-labelledby="chargeTitle">
+      <h2 id="chargeTitle">Pulum hara gedir?</h2>
+      <label
+        >Hər gün neçə qəpik çıxılır?
+        <input
+          id="amount"
+          autofocus
+          type="number"
+          min="1"
+          max="99999"
+          step="1"
+          required
+          placeholder="Məsələn, 35"
+      /></label>
+      <div class="row">
+        <button id="cancel">Bağla</button
+        ><button id="analyze" style="background: var(--p); color: var(--white)">
+          Araşdır
+        </button>
+      </div>
+    </dialog>
+    <script>
+      {
+        const $ = (id) => document.getElementById(id),
+          azn = (q) => (q / 100).toFixed(2).replace(".", ",") + " AZN";
+        const el = (tag, cls, text) => {
+          const e = document.createElement(tag);
+          if (cls) e.className = cls;
+          if (text != null) e.textContent = text;
+          return e;
+        };
+        let sid = null,
+          busy = false,
+          last = null,
+          said = [];
+        const add = (n) => {
+          $("log").append(n);
+          $("log").scrollTop = $("log").scrollHeight;
+          return n;
+        };
+        const account = (a) => {
+          if (!a) {
+            clearAccount();
+            return;
+          }
+          last = a;
+          $("mobile").textContent = azn(a.mobile_q);
+          $("wallet").textContent = azn(a.wallet_q);
+          $("tariff").textContent = a.tariff;
+          $("line").textContent =
+            a.line === "active" ? "Açıq" : "Birtərəfli bağlı";
+          $("roaming").textContent = a.roaming ? "Aktiv" : "Bağlı";
+          $("buys").textContent = a.purchases;
+          $("packs").replaceChildren(
+            ...a.packs.map((p) => {
+              const d = el("div", "pack", `${p.gb} GB, ${p.days} gün`),
+                t = el("div", "track"),
+                i = el("i");
+              i.style.width = p.used_pct + "%";
+              t.append(i);
+              d.append(
+                el(
+                  "div",
+                  "small",
+                  `${p.used_pct}% istifadə edilib, ${p.auto_renew ? "avtomatik yenilənir" : "yenilənmir"}`,
+                ),
+                t,
+              );
+              return d;
+            }),
+          );
+        };
+        const offer = (o) => {
+          const c = el("section", "offer"),
+            h = el("h2");
+          h.append(
+            el("span", "", `${o.gb} GB, ${o.days} gün`),
+            el("span", "", azn(o.price_q)),
+          );
+          const s = el("div", "split"),
+            l = el("div", "legend");
+          for (const [q, k, n] of [
+            [o.mobile_q, "", "Mobil balans"],
+            [o.wallet_q, "w", "Pulqabı"],
+          ]) {
+            if (!q) continue;
+            const b = el("span", k);
+            b.style.width = (100 * q) / o.price_q + "%";
+            s.append(b);
+            const g = el("span");
+            g.append(el("i", "dot " + k), `${n} ${azn(q)}`);
+            l.append(g);
+          }
+          const r = el("div", "row"),
+            y = el("button", "yes", "Təsdiqlə və aktivləşdir"),
+            n = el("button", "no", "İmtina");
+          y.onclick = () => send("Təsdiq edirəm");
+          n.onclick = () => send("İmtina edirəm");
+          r.append(y, n);
+          c.append(
+            h,
+            s,
+            l,
+            el("div", "small", "Avtomatik yenilənir. Əsas tarif dəyişmir."),
+            r,
+          );
+          c.querySelector(".small").style.color = "var(--mute)";
+          return c;
+        };
+        const copy = async (t, b) => {
+          const old = b.textContent;
+          try {
+            await navigator.clipboard.writeText(t);
+            b.textContent = "Kopyalandı";
+          } catch {
+            b.textContent = t;
+          }
+          setTimeout(() => (b.textContent = old), 2500);
+        };
+        const stopRow = (name, s, label) => {
+          const r = el("div", "svc"),
+            p = el("p");
+          p.append(
+            el("b", "", name),
+            el(
+              "span",
+              "",
+              s.copy
+                ? s.to
+                  ? `${s.to} nömrəsinə “${s.copy}” göndərin`
+                  : `${s.copy} kodunu yığın`
+                : s.stop,
+            ),
+          );
+          r.append(p);
+          if (s.copy) {
+            const b = el(
+              "button",
+              "copy",
+              label || (s.to ? "SMS mətnini kopyala" : "Kodu kopyala"),
+            );
+            b.type = "button";
+            b.onclick = () => copy(s.copy, b);
+            r.append(b);
+          }
+          return r;
+        };
+        const detective = (k) => {
+          const c = el("section", "offer"),
+            h = el("h2");
+          h.append(el("span", "", "Pulum hara gedir?"));
+          const m = el("div", "money3");
+          for (const [t, q] of k.period === "daily"
+            ? [
+                ["Gündə", k.amount_q],
+                ["30 gündə", k.month_q],
+                ["İldə", k.year_q],
+              ]
+            : [
+                ["Ayda", k.amount_q],
+                ["6 ayda", k.amount_q * 6],
+                ["İldə", k.year_q],
+              ]) {
+            const d = el("div", "", t);
+            d.append(el("b", "", azn(q)));
+            m.append(d);
+          }
+          c.append(h, m);
+          if (k.certain_name)
+            c.append(
+              el("p", "hint", "Dediyiniz məlumata uyğun gələn abunəlik:"),
+            );
+          else
+            c.append(
+              el(
+                "p",
+                "hint",
+                k.together
+                  ? "Bu xidmətlər birlikdə həmin məbləği verir:"
+                  : k.options.length > 1
+                    ? "Ehtimal olunan abunəliklər:"
+                    : "Ehtimal olunan abunəlik:",
+              ),
+            );
+          k.options.forEach((o, i) => {
+            if (k.together && k.options.length > 1)
+              c.append(el("b", "", `${i + 1}-ci variant`));
+            for (const s of o)
+              c.append(stopRow(`${s.name}, ${azn(s.price_q)}`, s));
+          });
+          if (k.more)
+            c.append(
+              el(
+                "p",
+                "hint",
+                `Daha ${k.more} variant var. SMS-dəki adı və ya nömrəni yazın.`,
+              ),
+            );
+          if (k.all) {
+            c.append(stopRow(`${k.all.provider}: hamısını dayandırmaq`, k.all));
+            c.append(
+              el(
+                "p",
+                "hint",
+                `Yuxarıdakı mesaj yalnız bir xidməti dayandırır. Bu isə ${k.all.provider} şirkətinin nömrənizdəki bütün xidmətlərini dayandırır.`,
+              ),
+            );
+          }
+          c.append(
+            el(
+              "p",
+              "hint",
+              "Hesabda çıxılma tarixçəsi görünmür, ona görə bu, ehtimaldır. Abunəliyi Hackcell ləğv etmir, mesajı və ya kodu özünüz göndərin.",
+            ),
+          );
+          return c;
+        };
+        const bot = (d) => {
+          const b = el("div", "bot");
+          b.append(el("p", "", d.reply));
+          if (d.offer) b.append(offer(d.offer));
+          if (d.card) b.append(detective(d.card));
+          if (d.sources.length) {
+            const t = el("details");
+            t.append(
+              el(
+                "summary",
+                "",
+                "Mənbələr: " + d.sources.map((s) => s.id).join(", "),
+              ),
+            );
+            for (const s of d.sources) {
+              const v = el("div");
+              v.append(el("b", "", `${s.id} ${s.title}`), el("br"), s.text);
+              t.append(v);
+            }
+            b.append(t);
+          }
+          if (d.trace) {
+            const t = d.trace;
+            b.append(
+              el(
+                "div",
+                "trace",
+                d.repeated
+                  ? "Təkrar sorğu: saxlanmış cavab qaytarıldı, yeni əməliyyat yoxdur."
+                  : `Mühərrik: ${t.engine === "llm" ? t.model : t.engine === "code" ? "qayda kodu" : "ehtiyat rejim"}. Qərar: ${t.action}${t.consent && t.consent !== "none" ? ", razılıq: " + t.consent : ""}${t.pack && t.pack !== "none" ? ", paket: " + t.pack : ""}. ${t.ms} ms.`,
+              ),
+            );
+          }
+          add(b);
+        };
+        const lock = (v) => {
+          busy = v;
+          $("fixture").disabled = $("fresh").disabled = v;
+          $("send").disabled = v;
+          $("repeat").disabled = v || !sid;
+          $("summary").disabled = v || !sid || !last;
+          document
+            .querySelectorAll(".yes,.no")
+            .forEach((b) => (b.disabled = true));
+        };
+        const post = async (url, body) => {
+          closeMenu();
+          lock(true);
+          const w = add(el("div", "bot")),
+            p = el("p", "wait");
+          p.append(el("i"), el("i"), el("i"));
+          p.setAttribute("aria-label", "Hackcell yazır");
+          w.append(p);
+          try {
+            const r = await fetch(url, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(body),
+            });
+            if (!r.ok) throw r.status;
+            const d = await r.json();
+            sid = d.session_id;
+            w.remove();
+            account(d.account);
+            lock(false);
+            bot(d);
+          } catch (e) {
+            w.remove();
+            if (sid && e !== 429 && e !== 503) clearAccount();
+            lock(false);
+            const b = el("div", "bot");
+            b.append(
+              el(
+                "p",
+                "",
+                e === 429
+                  ? "Çox sürətli yazırsınız. Bir dəqiqə sonra davam edin."
+                  : e === 503
+                    ? "Səhifənin gündəlik sınaq limiti dolub."
+                    : "Cavab alınmadı. Alış etmisinizsə, əvvəlcə hesabı yoxlayın.",
+              ),
+            );
+            add(b);
+          }
+        };
+        const send = (m) => {
+          m = m.trim();
+          if (!m || busy) return;
+          said.push(m);
+          add(el("div", "me", m));
+          $("text").value = "";
+          welcome.hidden = true;
+          post(
+            "/ui/turn",
+            sid
+              ? { message: m, session_id: sid }
+              : { message: m, fixture: $("fixture").value },
+          );
+          $("text").focus();
+        };
+        const paths = {
+          plus: "M5 12h14M12 5v14",
+          x: "M6 6l12 12M18 6L6 18",
+          menu: "M3 6h18M3 12h18M3 18h18",
+          moon: "M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z",
+          sun: "M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1 1M18 18l1 1M5 19l1-1M18 6l1-1",
+          copy: "M9 8h11v13H9zM5 16H4V3h11v1",
+          code: "M7 7l-5 5 5 5M17 7l5 5-5 5M14 4l-4 16",
+          repeat: "M3 10a9 9 0 1 1 2 8M3 4v6h6",
+          send: "M12 20V4M5 11l7-7 7 7",
+          wifi: "M2 8q10-9 20 0M5 12q7-6 14 0M8.5 16q3.5-3 7 0M12 20h.01",
+          wallet:
+            "M20 8H5a2 2 0 0 1 0-4h13v4M3 6v12q0 2 2 2h15V8M21 12h-5a2 2 0 0 0 0 4h5z",
+          globe:
+            "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20",
+          chart: "M4 20V11M12 20V4M20 20V8",
+        };
+        const icon = (k) =>
+          '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' +
+          paths[k] +
+          '"/></svg>';
+        document
+          .querySelectorAll("[data-i]")
+          .forEach((b) =>
+            b.insertAdjacentHTML("afterbegin", icon(b.dataset.i)),
+          );
+        for (const [i, c, bg, title, sub, msg] of [
+          [
+            "wifi",
+            "#7039e4",
+            "#eee6ff",
+            "İnternet paketləri",
+            "3 GB · 28 günlük təklif",
+            "28 günlük 3 GB internet al",
+          ],
+          [
+            "wallet",
+            "#058872",
+            "#dcf8ef",
+            "Balansım",
+            "Qalıqları yoxla",
+            "Balansım nə qədərdir?",
+          ],
+          [
+            "chart",
+            "#d66b1d",
+            "#fff0df",
+            "Pulum hara gedir?",
+            "Gündəlik çıxılmanı araşdır",
+            null,
+          ],
+          [
+            "globe",
+            "#3471dc",
+            "#e2efff",
+            "Rominq",
+            "Xaricdə şəbəkə problemi",
+            "Xaricdəyəm, şəbəkə yoxdur",
+          ],
+        ]) {
+          const b = el("button"),
+            s = el("span", "icon"),
+            t = el("span", "", title);
+          s.style.background = bg;
+          s.style.color = c;
+          s.innerHTML = icon(i);
+          t.append(el("small", "", sub));
+          b.append(s, t);
+          b.onclick = () => {
+            if (i === "chart") {
+              $("charge").showModal();
+            } else send(msg);
+          };
+          $("tips").append(b);
+        }
+        $("cancel").onclick = () => $("charge").close();
+        $("analyze").onclick = () => {
+          const amount = $("amount");
+          if (!amount.reportValidity()) return;
+          $("charge").close();
+          send("Balansımdan hər gün " + amount.valueAsNumber + " qəpik gedir");
+          amount.value = "";
+        };
+        $("amount").onkeydown = (e) => {
+          if (e.key === "Enter") $("analyze").click();
+        };
+        const welcome = $("welcome");
+        let epoch = 0;
+        const clearAccount = () => {
+          last = null;
+          for (const k of [
+            "mobile",
+            "wallet",
+            "tariff",
+            "line",
+            "roaming",
+            "buys",
+          ])
+            $(k).textContent = "—";
+          $("packs").replaceChildren();
+        };
+        const closeMenu = () => document.body.classList.remove("open");
+        const fresh = async () => {
+          if (busy) return;
+          closeMenu();
+          sid = null;
+          said = [];
+          $("text").value = "";
+          $("log").replaceChildren(welcome);
+          welcome.hidden = false;
+          clearAccount();
+          lock(false);
+          const id = ++epoch;
+          try {
+            const r = await fetch(
+              "/ui/preview?fixture=" + encodeURIComponent($("fixture").value),
+            );
+            if (!r.ok) return;
+            const a = await r.json();
+            if (epoch === id && !sid && !busy) account(a);
+          } catch {}
+        };
+        $("menu").onclick = () => document.body.classList.add("open");
+        $("shade").onclick = $("close").onclick = closeMenu;
+        document.onkeydown = (e) => {
+          if (e.key === "Escape") closeMenu();
+        };
+        $("theme").onclick = () => {
+          $("theme").innerHTML = icon(
+            document.body.classList.toggle("dark") ? "sun" : "moon",
+          );
+        };
+        $("form").onsubmit = (e) => {
+          e.preventDefault();
+          send($("text").value);
+        };
+        $("fresh").onclick = fresh;
+        $("fixture").onchange = fresh;
+        $("repeat").onclick = () => {
+          if (sid && !busy) post("/ui/repeat", { session_id: sid });
+        };
+        $("summary").onclick = async () => {
+          closeMenu();
+          const a = last,
+            t = `Müraciət: ${said.slice(-3).join(" / ")}\nTarif: ${a?.tariff}. Xətt: ${a?.line === "active" ? "açıq" : "birtərəfli bağlı"}. Rominq: ${a?.roaming ? "aktiv" : "bağlı"}.\nMobil balans ${azn(a?.mobile_q || 0)}, pulqabı ${azn(a?.wallet_q || 0)}. Alış sayı: ${a?.purchases}.`;
+          let ok = true;
+          try {
+            await navigator.clipboard.writeText(t);
+          } catch {
+            ok = false;
+          }
+          const b = el("div", "bot");
+          b.append(
+            el(
+              "p",
+              "",
+              (ok
+                ? "Xülasə kopyalandı. Onlayn dəstəkdə “Operator” yazıb göndərin.\n\n"
+                : "Bu xülasəni onlayn dəstəyə göndərin.\n\n") + t,
+            ),
+          );
+          add(b);
+        };
+        $("tech").onclick = () => {
+          const on = document.body.classList.toggle("tech");
+          $("tech").setAttribute("aria-pressed", on);
+        };
+        fresh();
+      }
+    </script>
+  </body>
 </html>
