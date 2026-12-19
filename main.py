@@ -7,11 +7,12 @@ import time
 from contextlib import asynccontextmanager, closing
 from pathlib import Path
 from threading import Lock, Thread
-from fastapi import FastAPI
+from fastapi import FastAPI, Query
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 import brain
+import budget
 import link
 import model
 from hp_client import BASE, request
@@ -139,7 +140,7 @@ def visible(sid):
         return None
     a = report["state"]
     tariff = KB.get(a["tariff"], {}).get("title", a["tariff"])
-    return {"tariff": tariff, "line": a["line_status"], "roaming": a["roaming_active"], "mobile_q": a["mobile_q"],
+    return {"tariff": tariff, "tariff_id": a["tariff"], "line": a["line_status"], "roaming": a["roaming_active"], "mobile_q": a["mobile_q"],
             "wallet_q": a["wallet_q"], "purchases": report["purchases"], "receipt": a["last_receipt"],
             "packs": [{**p, "gb": PACKS[p["pack_id"]][0], "days": PACKS[p["pack_id"]][1]} for p in a["packs"]]}
 
@@ -204,8 +205,17 @@ def preview(fixture: str = "split"):
     if not PRACTICE or fixture not in FIXTURES:
         return JSONResponse({"error": "unavailable"}, status_code=404)
     a = json.loads((HERE / "accounts.json").read_text(encoding="utf-8"))[fixture]
-    return {"tariff": KB.get(a["tariff"], {}).get("title", a["tariff"]),
+    return {"tariff": KB.get(a["tariff"], {}).get("title", a["tariff"]), "tariff_id": a["tariff"],
             "line": a["line_status"], "roaming": a["roaming_active"],
             "mobile_q": a["mobile_q"], "wallet_q": a["wallet_q"], "purchases": 0,
             "packs": [{**p, "gb": PACKS[p["pack_id"]][0], "days": PACKS[p["pack_id"]][1]}
                       for p in a["packs"]]}
+
+
+@app.get("/ui/budget")
+def ui_budget(budget_q: int = Query(ge=100, le=20000), gb: int = Query(ge=0, le=200),
+              minutes: int = Query(ge=0, le=10000), tariff: str = Query("", max_length=20)):
+    """Budget planner: arithmetic over the base, no model and no account access."""
+    result = budget.plan(budget_q, gb, minutes, tariff)
+    shown = {i for k in ("cheapest", "largest", "keep", "closest") if result[k] for i in result[k]["source_ids"]}
+    return {**result, "titles": {i: KB[i]["title"] for i in sorted(shown)}}

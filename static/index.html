@@ -496,6 +496,79 @@
     details div {
       padding-top: 10px;
     }
+    #tips button:nth-child(5) {
+      grid-column: 1 / -1;
+    }
+    #budget {
+      width: min(680px, 94vw);
+      max-height: 92dvh;
+      overflow: auto;
+    }
+    #budget h2 button {
+      margin: -8px -8px -8px auto;
+    }
+    .knob {
+      display: block;
+      font-size: 14px;
+      color: var(--mute);
+      margin-bottom: 12px;
+    }
+    .knob span {
+      display: flex;
+      justify-content: space-between;
+    }
+    .knob b {
+      color: var(--ink);
+      font-size: 17px;
+      font-variant-numeric: tabular-nums;
+    }
+    #budget input[type="range"] {
+      border: 0;
+      padding: 0;
+      margin: 4px 0 0;
+      height: 30px;
+      accent-color: var(--p);
+      cursor: pointer;
+    }
+    #plans {
+      display: grid;
+      gap: 10px;
+      min-height: 250px;
+      align-content: start;
+    }
+    .plan {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 13px 14px;
+      background: var(--bg);
+    }
+    .plan.best {
+      border: 2px solid var(--p);
+    }
+    .plan h3 {
+      margin: 0;
+      font-size: 16px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .plan h3 b {
+      white-space: nowrap;
+    }
+    .plan p {
+      margin: 4px 0 0;
+      font-size: 14px;
+    }
+    .tag {
+      color: var(--p);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .plan .row {
+      justify-content: flex-start;
+      flex-wrap: wrap;
+      margin-top: 9px;
+    }
     .status {
       margin: 13px 0 0;
       font-size: 14px;
@@ -690,6 +763,7 @@
         <div id="packs"></div>
       </div>
       <div class="tools">
+        <button id="planner" data-i="sliders">Büdcə planlayıcısı</button>
         <button id="summary" data-i="copy">Xülasəni kopyala</button>
         <button id="tech" aria-pressed="false" data-i="code">
           Texniki məlumat
@@ -785,6 +859,28 @@
         </footer>
       </div>
     </main>
+    <dialog id="budget" aria-labelledby="budgetTitle">
+      <h2 id="budgetTitle">
+        Büdcəmə uyğun seçim<button
+          id="budgetClose"
+          aria-label="Bağla"
+          data-i="x"
+        ></button>
+      </h2>
+      <label class="knob"
+        ><span>Ayda ən çoxu<b id="vMoney"></b></span
+        ><input id="kMoney" type="range" min="5" max="100" step="1" value="25"
+      /></label>
+      <label class="knob"
+        ><span>İnternet, ən azı<b id="vGb"></b></span
+        ><input id="kGb" type="range" min="1" max="60" step="1" value="10"
+      /></label>
+      <label class="knob"
+        ><span>Ölkədaxili danışıq, ən azı<b id="vMin"></b></span
+        ><input id="kMin" type="range" min="0" max="1500" step="50" value="200"
+      /></label>
+      <div id="plans" aria-live="polite"></div>
+    </dialog>
     <dialog id="charge" aria-labelledby="chargeTitle">
       <h2 id="chargeTitle">Pulum hara gedir?</h2>
       <label
@@ -819,6 +915,7 @@
         let sid = null,
           busy = false,
         refused = false,
+        leak = 0,
         last = null,
           said = [];
         const add = (n) => {
@@ -1058,7 +1155,10 @@
         b.append(el("p", "", d.reply));
         if (bought) b.append(receipt(bought, d.account));
           if (d.offer) b.append(offer(d.offer));
-          if (d.card) b.append(detective(d.card));
+          if (d.card) {
+          leak = d.card.year_q;
+          b.append(detective(d.card));
+        }
           if (d.sources.length) {
             const t = el("details");
             const sum = el("summary", "", "Mənbələr: ");
@@ -1190,6 +1290,7 @@
             "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20",
           chart: "M4 20V11M12 20V4M20 20V8",
         check: "M4 12.5l5.5 5.5L20 7",
+        sliders: "M4 7h9M19 7h1M4 17h1M11 17h9M16 4v6M8 14v6",
         };
         const icon = (k) =>
           '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' +
@@ -1232,8 +1333,16 @@
             "Rominq",
             "Xaricdə şəbəkə problemi",
             "Xaricdəyəm, şəbəkə yoxdur",
-          ],
-        ]) {
+        ],
+        [
+          "sliders",
+          "#b02e74",
+          "#fde6f1",
+          "Büdcəmə uyğun seçim",
+          "Büdcəni çəkin, tövsiyə dərhal dəyişsin",
+          null,
+        ],
+      ]) {
           const b = el("button"),
             s = el("span", "icon"),
             t = el("span", "", title);
@@ -1243,13 +1352,182 @@
           t.append(el("small", "", sub));
           b.append(s, t);
           b.onclick = () => {
-            if (i === "chart") {
-              $("charge").showModal();
-            } else send(msg);
+            if (i === "chart") $("charge").showModal();
+          else if (i === "sliders") planner();
+          else send(msg);
           };
           $("tips").append(b);
         }
-        $("cancel").onclick = () => $("charge").close();
+        // Budget planner: the server calculates, this only draws. No model call.
+      const knobs = ["kMoney", "kGb", "kMin"].map($);
+      let drawn = 0,
+        timer = 0;
+      const planCard = (tag, p, titles, best) => {
+        const c = el("section", "plan" + (best ? " best" : "")),
+          h = el("h3"),
+          row = el("div", "row"),
+          num = (x) => String(x).replace(".", ",");
+        h.append(
+          el("span", "", p.parts.map((x) => x.name).join(" + ")),
+          el("b", "", azn(p.cost_q)),
+        );
+        c.append(
+          el("div", "tag", tag),
+          h,
+          el(
+            "p",
+            "",
+            `28 gündə ${num(p.gb)} GB və ${p.minutes} dəqiqə. Ayda orta ${azn(p.month_q)}, ildə ${azn(p.year_q)}.`,
+          ),
+        );
+        if (p.short_period)
+          c.append(
+            el(
+              "p",
+              "hint",
+              "Hissə-hissə verilir: " +
+                p.parts
+                  .filter((x) => x.days < 28)
+                  .map((x) => `${x.name} hər ${x.days} gündən bir yenilənir`)
+                  .join(", ") +
+                ". Qalıq növbəti dövrə keçmir.",
+            ),
+          );
+        if (p.change)
+          c.append(
+            el(
+              "p",
+              "hint",
+              "Tarif dəyişir: cari tarifin qalan dəqiqə, SMS və interneti silinir.",
+            ),
+          );
+        for (const x of p.parts) {
+          if (!x.code) continue;
+          const b = el(
+            "button",
+            "copy",
+            x.buyable && !p.change ? "Çatda təklif al" : `${x.code} kopyala`,
+          );
+          b.type = "button";
+          b.onclick =
+            x.buyable && !p.change
+              ? () => {
+                  $("budget").close();
+                  send(`${x.days} günlük ${x.name.match(/\d+ GB/)[0]} əlavə internet al`);
+                }
+              : () => copy(x.code, b);
+          row.append(b);
+        }
+        for (const i of p.source_ids) {
+          const s = el("span", "src");
+          s.title = titles[i];
+          s.append(el("b", "", i));
+          row.append(s);
+        }
+        c.append(row);
+        return c;
+      };
+      const drawPlans = (d) => {
+        const out = [],
+          same = (a, b) =>
+            a && b && a.source_ids.join() === b.source_ids.join(),
+          seen = [];
+        for (const [name, p] of [
+          ["Ən ucuz", d.cheapest],
+          ["Ən çox internet", d.largest],
+          ["Tarif dəyişmədən", d.keep],
+        ]) {
+          if (!p) continue;
+          const old = seen.find((x) => same(x.p, p));
+          if (old) old.names.push(name.toLocaleLowerCase("az"));
+          else seen.push({ p, names: [name] });
+        }
+        seen.forEach((x, i) =>
+          out.push(planCard(x.names.join(", "), x.p, d.titles, !i)),
+        );
+        if (!d.fits) {
+          out.push(
+            el(
+              "p",
+              "status",
+              d.needs_q
+                ? `Bu şərtlər üçün ayda ən azı ${azn(d.needs_q)} lazımdır.`
+                : "Bu qədər internet və danışıq bir tarif və bir paketlə alınmır.",
+            ),
+          );
+          if (d.closest)
+            out.push(
+              planCard(
+                "Bu büdcəyə sığan ən çox internet",
+                d.closest,
+                d.titles,
+                true,
+              ),
+            );
+        } else if (!d.keep && d.keep_needs_q)
+          out.push(
+            el(
+              "p",
+              "hint",
+              `Tarifinizi dəyişmədən ayda orta ${azn(d.keep_needs_q)} lazımdır.`,
+            ),
+          );
+        if (d.saving_year_q)
+          out.push(
+            el(
+              "p",
+              "status ok",
+              `Cari tarifinizlə müqayisədə ildə ${azn(d.saving_year_q)} qənaət.`,
+            ),
+          );
+        if (leak)
+          out.push(
+            el(
+              "p",
+              "status ok",
+              `Araşdırdığınız abunəlik həqiqətən lazımsızdırsa, dayandırsanız, ildə daha ${azn(leak)} qalır.`,
+            ),
+          );
+        out.push(
+          el(
+            "p",
+            "hint",
+            "28 gün tam ay deyil: ildə 12 yox, 13 ödəniş olur, orta aylıq xərc buna görə yüksəkdir. Yalnız ümumi internet sayılır. Tarifi və kodlu paketi özünüz aktivləşdirirsiniz.",
+          ),
+        );
+        $("plans").replaceChildren(...out);
+      };
+      const replan = () => {
+        $("vMoney").textContent = $("kMoney").value + " AZN";
+        $("vGb").textContent = $("kGb").value + " GB";
+        $("vMin").textContent = $("kMin").value + " dəqiqə";
+        clearTimeout(timer);
+        timer = setTimeout(async () => {
+          const id = ++drawn;
+          try {
+            const r = await fetch(
+              `/ui/budget?budget_q=${$("kMoney").value * 100}&gb=${$("kGb").value}&minutes=${$("kMin").value}&tariff=${encodeURIComponent(last?.tariff_id || "")}`,
+            );
+            if (!r.ok) throw r.status;
+            const d = await r.json();
+            if (id === drawn) drawPlans(d);
+          } catch {
+            if (id === drawn)
+              $("plans").replaceChildren(
+                el("p", "hint", "Hesablama alınmadı. Yenidən cəhd edin."),
+              );
+          }
+        }, 90);
+      };
+      const planner = () => {
+        closeMenu();
+        replan();
+        $("budget").showModal();
+      };
+      knobs.forEach((k) => (k.oninput = replan));
+      $("planner").onclick = () => planner();
+      $("budgetClose").onclick = () => $("budget").close();
+      $("cancel").onclick = () => $("charge").close();
         $("analyze").onclick = () => {
           const amount = $("amount");
           if (!amount.reportValidity()) return;
@@ -1280,8 +1558,9 @@
           if (busy) return;
           closeMenu();
           sid = null;
-          said = [];
-          $("text").value = "";
+        said = [];
+        leak = 0;
+        $("text").value = "";
           $("log").replaceChildren(welcome);
           welcome.hidden = false;
           clearAccount();

@@ -54,8 +54,8 @@ with tempfile.TemporaryDirectory() as tmp:
         if testing:
             os.environ["AYLA_CHAT"] = url + "/chat"
             checks = [["check_public.py", "--url", url + "/chat"], ["-m", "unittest", "test_backend"],
-                      ["-m", "unittest", "test_dialogue"], ["-m", "unittest", "test_brain"], ["-m", "unittest", "test_link"]]
-            with ThreadPoolExecutor(5) as pool:
+                      ["-m", "unittest", "test_dialogue"], ["-m", "unittest", "test_brain"], ["-m", "unittest", "test_link"], ["-m", "unittest", "test_budget"]]
+            with ThreadPoolExecutor(6) as pool:
                 done = list(pool.map(lambda a: subprocess.run([sys.executable, *a], capture_output=True, text=True, encoding="utf-8"), checks))
             for args, result in zip(checks, done):
                 print("==", " ".join(args[-1:]), "OK" if result.returncode == 0 else "XƏTA")

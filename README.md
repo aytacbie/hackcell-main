@@ -42,7 +42,7 @@ Birinci əmr pulsuzdur və modelsiz işləyir: 10 açıq ssenari, ödəniş və 
 
 1. `main.py` sorğunu qəbul edir. Eyni `request_id` və eyni giriş kodu gəlibsə, saxlanmış cavabı qaytarır. Söhbət kilidlənir, `GET /account` oxunur.
 2. `brain.py` üç paketin hər biri üçün uyğunluğu və ödəniş bölgüsünü **modeldən əvvəl** hesablayır.
-3. `model.py` bir çağırışda mesajı, söhbəti, bu hesablamaları və bütün bilik bazasını göndərir. Model istəyi, razılığı, şərtləri, cavabı və mənbələri strukturlaşdırılmış JSON-da qaytarır. Baza kiçik olduğu üçün axtarış yoxdur, yəni lazımi bölmənin tapılmaması riski də yoxdur.
+3. `model.py` bir çağırışda mesajı, söhbəti, bu hesablamaları və bütün bilik bazasını göndərir. Model istəyi, razılığı, şərtləri, cavabı və mənbələri strukturlaşdırılmış JSON-da qaytarır. Baza kiçik olduğu üçün (təxminən 27 min token, keşdən oxunur) axtarış yoxdur, yəni lazımi bölmənin tapılmaması riski də yoxdur. Baza böyüyəndə `knowledge.py`-dəki axtarış modeldən əvvəl işə salınmalıdır.
 4. `brain.py` nəticəni yoxlayır: mənbə kodları mövcud olmalı, məbləğlər və USSD kodları bazada və ya hesabda təsdiqlənməlidir. Keçməsə, bir dəfə yenidən soruşulur, yenə keçməsə, cavab göndərilmir.
 5. `payment.py` təklifi, bölgünü və nəticəni yazır. Model bu mətnləri yazmır.
 
@@ -55,6 +55,10 @@ Giriş kodu modelə, jurnala və bazaya yazılmır, təkrarı tanımaq üçün y
 ## Əlavə funksiya: Pulum hara gedir?
 
 “Balansımdan hər gün 35 qəpik gedir” yazın. `charges.py` bilik bazasındakı 30 abunə qiymətini və onların 2–3-lük birləşmələrini yoxlayır, uyğun xidməti, dayandırma kodunu, 30 günlük və illik xərci göstərir. SMS göndərən nömrə və ya xidmətin adı deyiləndə siyahı daralır. Səhifədə kart açılır, SMS mətni kopyalanır, bir xidməti və şirkətin bütün xidmətlərini dayandırmaq ayrıca göstərilir. Hesabda çıxılma tarixçəsi olmadığı üçün nəticə ehtimal kimi deyilir.
+
+## Əlavə funksiya: Büdcəmə uyğun seçim
+
+Səhifədə büdcə, internet və danışıq sürüşdürücüləri var. `budget.py` 8 DigiMax və Premium+ tarifini 6 əlavə paketlə birlikdə müqayisə edir: ən ucuz, ən çox internet verən və tarif dəyişmədən mümkün variant. Bütün müddətlər 28 günə bölünür, ildə 13 ödəniş sayılır. Hesab modelsiz aparılır, qiymətləri `test_budget.py` bilik bazası ilə tutuşdurur. Heç nə aktivləşdirmir: kodu göstərir və ya çatda təklif istəyir.
 
 ## Server
 
