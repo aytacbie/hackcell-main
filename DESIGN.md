@@ -146,10 +146,6 @@ Səhifə `/chat` ünvanını birbaşa çağırmamalıdır, o, təşkilatçı ü�
 - Telefonda (375 px) işləməlidir.
 - Cavab təxminən 2,5–4 saniyə çəkir, gözləmə işarəsi lazımdır.
 
-## Yaxşılaşdırmaq üçün tapdıqlarımız
-
-1. Alışdan sonra aydın nəticə yoxdur: balansın əvvəl və sonra necə dəyişdiyi görünmür (telefonda balans menyudadır).
-2. Təsdiq və ya imtinadan sonra köhnə təklifin bağlandığı yazılmır, düymələr sadəcə solur.
-3. Mənbələr bağlı halda yalnız kod kimi görünür, adları yoxdur.
+## Qiymətləndirmə
 
 Münsiflər müştəri təcrübəsinə 15 bal verir: tapşırığın rahat tamamlanması, ödəniş bölgüsünün aydınlığı, mənbələrin görünməsi və təbii Azərbaycan dili.

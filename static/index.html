@@ -496,6 +496,44 @@
     details div {
       padding-top: 10px;
     }
+    .status {
+      margin: 13px 0 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--mute);
+    }
+    .ok {
+      color: #067a66;
+    }
+    .dark .ok {
+      color: #4fd8c0;
+    }
+    .receipt .row {
+      margin-top: 8px;
+      font-size: 14px;
+    }
+    .receipt h2 {
+      justify-content: flex-start;
+    }
+    .receipt .hint {
+      margin: 12px 0 0;
+    }
+    .receipt s {
+      color: var(--mute);
+      font-weight: 400;
+    }
+    .src {
+      display: inline-block;
+      background: var(--tint);
+      border-radius: 8px;
+      padding: 3px 8px;
+      margin: 2px 4px 2px 0;
+      font-weight: 400;
+      color: var(--ink);
+    }
+    .src b {
+      color: var(--p);
+    }
     .trace,
     .mobile,
     #shade,
@@ -780,13 +818,61 @@
         };
         let sid = null,
           busy = false,
-          last = null,
+        refused = false,
+        last = null,
           said = [];
         const add = (n) => {
-          $("log").append(n);
-          $("log").scrollTop = $("log").scrollHeight;
-          return n;
-        };
+        const log = $("log");
+        log.append(n);
+        // A long answer opens at its beginning: the last question stays at the top.
+        const asked = [...log.querySelectorAll(".me")].pop();
+        log.scrollTop = asked
+          ? asked.offsetTop - log.offsetTop - 14
+          : log.scrollHeight;
+        return n;
+      };
+      // What happened to the offer that was waiting for an answer.
+      const close = (text, ok) => {
+        const row = document.querySelector(".offer .row.ask");
+        if (row) row.replaceWith(el("p", "status" + (ok ? " ok" : ""), text));
+      };
+      const receipt = (a, b) => {
+        const c = el("section", "offer receipt"),
+          h = el("h2", "ok"),
+          pack = b.packs[b.packs.length - 1];
+        h.innerHTML = icon("check");
+        h.append(
+          el(
+            "span",
+            "",
+            pack
+              ? `${pack.gb} GB, ${pack.days} gün aktivdir`
+              : "Paket aktivdir",
+          ),
+        );
+        c.append(h);
+        for (const [n, x, y] of [
+          ["Mobil balans", a.mobile_q, b.mobile_q],
+          ["Pulqabı", a.wallet_q, b.wallet_q],
+        ]) {
+          const r = el("div", "row", n),
+            v = el("b");
+          if (x !== y) v.append(el("s", "", azn(x)), " → ");
+          v.append(azn(y));
+          r.append(v);
+          c.append(r);
+        }
+        const paid = a.mobile_q + a.wallet_q - b.mobile_q - b.wallet_q;
+        c.append(
+          el(
+            "p",
+            "hint",
+            `Ödənildi: ${azn(paid)}.` +
+              (a.tariff === b.tariff ? " Əsas tarif dəyişmədi." : ""),
+          ),
+        );
+        return c;
+      };
         const account = (a) => {
           if (!a) {
             clearAccount();
@@ -840,11 +926,14 @@
             g.append(el("i", "dot " + k), `${n} ${azn(q)}`);
             l.append(g);
           }
-          const r = el("div", "row"),
-            y = el("button", "yes", "Təsdiqlə və aktivləşdir"),
+          const r = el("div", "row ask"),
+          y = el("button", "yes", "Təsdiqlə və aktivləşdir"),
             n = el("button", "no", "İmtina");
           y.onclick = () => send("Təsdiq edirəm");
-          n.onclick = () => send("İmtina edirəm");
+          n.onclick = () => {
+          refused = true;
+          send("İmtina edirəm");
+        };
           r.append(y, n);
           c.append(
             h,
@@ -964,20 +1053,23 @@
           );
           return c;
         };
-        const bot = (d) => {
-          const b = el("div", "bot");
-          b.append(el("p", "", d.reply));
+        const bot = (d, bought) => {
+        const b = el("div", "bot");
+        b.append(el("p", "", d.reply));
+        if (bought) b.append(receipt(bought, d.account));
           if (d.offer) b.append(offer(d.offer));
           if (d.card) b.append(detective(d.card));
           if (d.sources.length) {
             const t = el("details");
-            t.append(
-              el(
-                "summary",
-                "",
-                "Mənbələr: " + d.sources.map((s) => s.id).join(", "),
-              ),
-            );
+            const sum = el("summary", "", "Mənbələr: ");
+          for (const s of d.sources.slice(0, 2)) {
+            const v = el("span", "src");
+            v.append(el("b", "", s.id), " " + s.title);
+            sum.append(v);
+          }
+          if (d.sources.length > 2)
+            sum.append(el("span", "src", `+${d.sources.length - 2}`));
+          t.append(sum);
             for (const s of d.sources) {
               const v = el("div");
               v.append(el("b", "", `${s.id} ${s.title}`), el("br"), s.text);
@@ -1024,16 +1116,32 @@
               body: JSON.stringify(body),
             });
             if (!r.ok) throw r.status;
-            const d = await r.json();
-            sid = d.session_id;
-            w.remove();
-            account(d.account);
-            lock(false);
-            bot(d);
+            const d = await r.json(),
+            before = last,
+            bought =
+              before &&
+              d.account &&
+              d.account.purchases > before.purchases &&
+              before;
+          sid = d.session_id;
+          w.remove();
+          account(d.account);
+          lock(false);
+          if (bought) close("Təsdiqləndi", true);
+          else if (d.offer) close("Yeni təklif aşağıdadır");
+          else close(refused ? "İmtina edildi" : "Təklif bağlandı");
+          bot(d, bought);
           } catch (e) {
             w.remove();
-            if (sid && e !== 429 && e !== 503) clearAccount();
-            lock(false);
+          const waiting = e === 429 || e === 503;
+          if (sid && !waiting) clearAccount();
+          lock(false);
+          // A refused request never reached the assistant, so the offer still stands.
+          if (waiting)
+            document
+              .querySelectorAll(".ask button")
+              .forEach((b) => (b.disabled = false));
+          else close("Nəticə alınmadı");
             const b = el("div", "bot");
             b.append(
               el(
@@ -1047,9 +1155,10 @@
               ),
             );
             add(b);
-          }
-        };
-        const send = (m) => {
+        }
+        refused = false;
+      };
+      const send = (m) => {
           m = m.trim();
           if (!m || busy) return;
           said.push(m);
@@ -1080,6 +1189,7 @@
           globe:
             "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20",
           chart: "M4 20V11M12 20V4M20 20V8",
+        check: "M4 12.5l5.5 5.5L20 7",
         };
         const icon = (k) =>
           '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' +
