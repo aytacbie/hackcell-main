@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hackcell köməkçi</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232b0f45'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23c9a6ee' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='4.5' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--deep:#2b0f45;--deep2:#3d1a5f;--soft:#c9a6ee;--mobile:#7a3fb8;--wallet:#f2603c;--bg:#fff;--ink:#20142b;--mute:#6b5f76;--line:#e7dff0;--tint:#f5f0fa}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{display:grid;grid-template-columns:332px minmax(0,1fr);background:var(--bg);color:var(--ink);font:16px/1.5 Inter,"Segoe UI",system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--wallet);outline-offset:2px}
+aside{background:var(--deep);color:#fff;padding:24px;overflow-y:auto;display:flex;flex-direction:column;gap:22px}
+.brand{display:flex;align-items:center;gap:12px}.brand svg{width:44px;flex:none}.brand b{font-size:26px;font-weight:600;line-height:1}
+.brand span,aside dt,.small{color:var(--soft);font-size:14px}
+.money{display:grid;gap:14px}.money p{margin:0;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft)}
+.money strong{display:block;font-size:36px;font-weight:500;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.dot{width:11px;height:11px;border-radius:3px;background:var(--mobile);flex:none}.dot.w{background:var(--wallet)}
+aside .dot{background:#b07be6}aside .dot.w{background:var(--wallet)}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:15px}dd{margin:0;text-align:right}
+.pack{background:var(--deep2);border-radius:10px;padding:12px 14px;font-size:15px}.pack+.pack{margin-top:8px}
+.track{height:6px;border-radius:3px;background:#5d3785;margin-top:8px;overflow:hidden}.track i{display:block;height:100%;background:#fff}
+aside .end{margin-top:auto;display:grid;gap:10px}
+select{width:100%;min-height:44px;border-radius:10px;border:1px solid #6d4a92;background:var(--deep2);color:#fff;padding:0 10px}
+.ghost{min-height:44px;border-radius:10px;border:1px solid #6d4a92;background:none;color:#fff;padding:0 14px}
+main{display:flex;flex-direction:column;height:100%;overflow:hidden}
+#log{flex:1;overflow-y:auto;padding:28px max(20px,calc((100% - 760px)/2));display:flex;flex-direction:column;gap:16px}
+.me{align-self:flex-end;background:var(--mobile);color:#fff;border-radius:18px 18px 4px 18px;padding:10px 16px;max-width:82%;overflow-wrap:anywhere}
+.bot{align-self:flex-start;max-width:92%;display:grid;gap:10px}
+.bot>p{margin:0;background:var(--tint);border-radius:4px 18px 18px 18px;padding:12px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.wait i{display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:50%;background:var(--mobile);animation:b 1s infinite alternate}.wait i:nth-child(2){animation-delay:.2s}.wait i:nth-child(3){animation-delay:.4s}
+@keyframes b{to{opacity:.2}}@media(prefers-reduced-motion:reduce){.wait i{animation:none}}
+.offer{border:2px solid var(--mobile);border-radius:14px;padding:16px;display:grid;gap:12px}
+.offer h2{margin:0;font-size:22px;font-weight:600;display:flex;justify-content:space-between;gap:12px}
+.split{display:flex;height:34px;border-radius:8px;overflow:hidden;color:#fff;font-size:14px;font-weight:500}
+.split span{background:var(--mobile);display:grid;place-items:center;white-space:nowrap;overflow:hidden}.split .w{background:#c9431f}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--mute)}.legend span{display:flex;align-items:center;gap:6px}.legend .w{background:#c9431f}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.money3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.money3 div{background:var(--tint);border-radius:10px;padding:10px 12px;font-size:14px;color:var(--mute)}
+.money3 b{display:block;font-size:20px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}.money3 div:last-child{background:#fdeae4}.money3 div:last-child b{color:#b5371a}
+.svc{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}.svc p{margin:0;flex:1 1 220px}.svc b{display:block}.svc span{font-size:14px;color:var(--mute)}
+.copy{min-height:44px;border-radius:10px;border:2px solid var(--mobile);background:none;color:var(--mobile);font-weight:600;padding:0 14px;font-size:14px}.hint{margin:0;font-size:14px;color:var(--mute)}
+.yes,.no{min-height:46px;border-radius:10px;padding:0 20px;font-weight:600;border:2px solid var(--mobile)}.yes{background:var(--mobile);color:#fff}.no{background:none;color:var(--mobile)}
+button:disabled{opacity:.45;cursor:default}
+details{font-size:14px;color:var(--mute)}summary{cursor:pointer;min-height:28px;display:list-item}
+details div{border-left:2px solid var(--line);padding-left:12px;margin-top:8px;color:var(--ink)}details b{color:var(--mobile)}
+.trace{font-size:13px;color:var(--mute);display:none}body.tech .trace{display:block}
+footer{border-top:1px solid var(--line);padding:12px max(20px,calc((100% - 760px)/2)) 16px;display:grid;gap:10px}
+.tips{display:flex;gap:8px;overflow-x:auto;padding:3px;scrollbar-width:none}.tips button,.tools button{flex:none;border:1px solid var(--line);background:#fff;border-radius:22px;min-height:40px;padding:0 14px;font-size:14px}
+form{display:flex;gap:10px}form input{flex:1;min-height:48px;border-radius:12px;border:2px solid var(--line);padding:0 16px}form input:focus{border-color:var(--mobile);outline:none}
+form button{min-height:48px;border:0;border-radius:12px;background:var(--mobile);color:#fff;font-weight:600;padding:0 22px}
+.tools{display:flex;flex-wrap:wrap;gap:8px}.tools button{min-height:36px;color:var(--mute)}
+@media(max-width:860px){.bot{max-width:100%;width:100%}.money3{grid-template-columns:repeat(3,auto);gap:6px}.money3 div{padding:8px 7px;font-size:13px}.money3 b{font-size:15px;white-space:nowrap}.offer{padding:14px 12px}body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+aside{padding:14px 16px;gap:12px;max-height:46vh}.brand svg{width:32px}.brand b{font-size:20px}.brand span{display:none}
+.money{grid-template-columns:1fr 1fr}.money strong{font-size:26px}aside .end{grid-template-columns:1fr auto;margin:0}aside dl,aside .small{display:none}.pack{padding:8px 12px}#log{padding-top:16px}}
+</style>
+</head>
+<body>
+<aside aria-label="Hesab">
+  <div class="brand"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="none" stroke="#6d4a92" stroke-width="2"/><circle cx="22" cy="22" r="14" fill="none" stroke="#c9a6ee" stroke-width="2"/><circle cx="22" cy="22" r="7.5" fill="#fff"/></svg><div><b>Hackcell</b><br><span>Fakturasız xətt köməkçisi</span></div></div>
+  <div class="money"><div><p><i class="dot"></i>Mobil balans</p><strong id="mobile">—</strong></div><div><p><i class="dot w"></i>HackProp Wallet</p><strong id="wallet">—</strong></div></div>
+  <dl><dt>Tarif</dt><dd id="tariff">—</dd><dt>Xətt</dt><dd id="line">—</dd><dt>Rominq</dt><dd id="roaming">—</dd><dt>Alış sayı</dt><dd id="buys">0</dd></dl>
+  <div id="packs"></div>
+  <div class="end"><label class="small" for="fixture">Sınaq hesabı</label>
+  <select id="fixture"><option value="split">6 AZN balans, 5 AZN pulqabı</option><option value="standard">15 AZN balans</option><option value="exact">4 AZN balans, 3 AZN pulqabı</option><option value="wallet">Yalnız pulqabı, 12 AZN</option><option value="low">Cəmi 3,99 AZN</option><option value="blocked">Birtərəfli bağlı xətt</option><option value="used94">6 GB paket, 94% istifadə</option><option value="used95">6 GB paket, 95% istifadə</option><option value="weekly">Aktiv həftəlik paket</option><option value="offline">Rominq bağlı</option><option value="reject_once">İlk alış rədd edilir</option><option value="lost_once">Alışın cavabı itir</option></select>
+  <button class="ghost" id="fresh">Yeni söhbət</button></div>
+</aside>
+<main>
+  <div id="log" role="log" aria-live="polite"></div>
+  <footer>
+    <div class="tips" id="tips"></div>
+    <form id="form"><input id="text" autocomplete="off" maxlength="2000" placeholder="Sualınızı yazın" aria-label="Mesaj"><button id="send">Göndər</button></form>
+    <div class="tools"><button id="repeat" type="button" disabled>Son sorğunu təkrarla</button><button id="summary" type="button" disabled>Operator üçün xülasə</button><button id="tech" type="button" aria-pressed="false">Texniki görünüş</button></div>
+  </footer>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id),azn=q=>(q/100).toFixed(2).replace('.',',')+' AZN';
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const tips=['28 günlük 3 GB internet al','Balansımdan hər gün 35 qəpik gedir','Paket yenilənməsin, amma qalan interneti itirməyim','Xaricdəyəm, şəbəkə yoxdur'];
+let sid=null,busy=false,last=null,said=[];
+const add=n=>{$('log').append(n);$('log').scrollTop=$('log').scrollHeight;return n};
+const account=a=>{if(!a)return;last=a;$('mobile').textContent=azn(a.mobile_q);$('wallet').textContent=azn(a.wallet_q);$('tariff').textContent=a.tariff;
+  $('line').textContent=a.line==='active'?'Açıq':'Birtərəfli bağlı';$('roaming').textContent=a.roaming?'Aktiv':'Bağlı';$('buys').textContent=a.purchases;
+  $('packs').replaceChildren(...a.packs.map(p=>{const d=el('div','pack',`${p.gb} GB, ${p.days} gün`),t=el('div','track'),i=el('i');i.style.width=p.used_pct+'%';t.append(i);d.append(el('div','small',`${p.used_pct}% istifadə edilib, ${p.auto_renew?'avtomatik yenilənir':'yenilənmir'}`),t);return d}))};
+const offer=o=>{const c=el('section','offer'),h=el('h2');h.append(el('span','',`${o.gb} GB, ${o.days} gün`),el('span','',azn(o.price_q)));
+  const s=el('div','split'),l=el('div','legend');
+  for(const [q,k,n] of [[o.mobile_q,'','Mobil balans'],[o.wallet_q,'w','Pulqabı']]){if(!q)continue;const b=el('span',k,azn(q));b.style.width=100*q/o.price_q+'%';s.append(b);const g=el('span');g.append(el('i','dot '+k),`${n} ${azn(q)}`);l.append(g)}
+  const r=el('div','row'),y=el('button','yes','Təsdiq edirəm'),n=el('button','no','İmtina');y.onclick=()=>send('Təsdiq edirəm');n.onclick=()=>send('İmtina edirəm');r.append(y,n);
+  c.append(h,s,l,el('div','small','Avtomatik yenilənir. Əsas tarif dəyişmir.'),r);c.querySelector('.small').style.color='var(--mute)';return c};
+const copy=async(t,b)=>{const old=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Kopyalandı'}catch{b.textContent=t}setTimeout(()=>b.textContent=old,2500)};
+const stopRow=(name,s,label)=>{const r=el('div','svc'),p=el('p');p.append(el('b','',name),el('span','',s.copy?(s.to?`${s.to} nömrəsinə “${s.copy}” göndərin`:`${s.copy} kodunu yığın`):s.stop));r.append(p);
+  if(s.copy){const b=el('button','copy',label||(s.to?'SMS mətnini kopyala':'Kodu kopyala'));b.type='button';b.onclick=()=>copy(s.copy,b);r.append(b)}return r};
+const detective=k=>{const c=el('section','offer'),h=el('h2');h.append(el('span','','Pulum hara gedir?'));const m=el('div','money3');
+  for(const [t,q] of k.period==='daily'?[['Gündə',k.amount_q],['30 gündə',k.month_q],['İldə',k.year_q]]:[['Ayda',k.amount_q],['6 ayda',k.amount_q*6],['İldə',k.year_q]]){const d=el('div','',t);d.append(el('b','',azn(q)));m.append(d)}
+  c.append(h,m);
+  if(k.certain_name)c.append(el('p','hint','Dediyiniz məlumata uyğun gələn abunəlik:'));else c.append(el('p','hint',k.together?'Bu xidmətlər birlikdə həmin məbləği verir:':k.options.length>1?'Ehtimal olunan abunəliklər:':'Ehtimal olunan abunəlik:'));
+  k.options.forEach((o,i)=>{if(k.together&&k.options.length>1)c.append(el('b','',`${i+1}-ci variant`));for(const s of o)c.append(stopRow(`${s.name}, ${azn(s.price_q)}`,s))});
+  if(k.more)c.append(el('p','hint',`Daha ${k.more} variant var. SMS-dəki adı və ya nömrəni yazın.`));
+  if(k.all){c.append(stopRow(`${k.all.provider}: hamısını dayandırmaq`,k.all));c.append(el('p','hint',`Yuxarıdakı mesaj yalnız bir xidməti dayandırır. Bu isə ${k.all.provider} şirkətinin nömrənizdəki bütün xidmətlərini dayandırır.`))}
+  c.append(el('p','hint','Hesabda çıxılma tarixçəsi görünmür, ona görə bu, ehtimaldır. Abunəliyi Hackcell ləğv etmir, mesajı və ya kodu özünüz göndərin.'));return c};
+const bot=d=>{const b=el('div','bot');b.append(el('p','',d.reply));if(d.offer)b.append(offer(d.offer));if(d.card)b.append(detective(d.card));
+  if(d.sources.length){const t=el('details');t.append(el('summary','','Mənbələr: '+d.sources.map(s=>s.id).join(', ')));for(const s of d.sources){const v=el('div');v.append(el('b','',`${s.id} ${s.title}`),el('br'),s.text);t.append(v)}b.append(t)}
+  if(d.trace){const t=d.trace;b.append(el('div','trace',d.repeated?'Təkrar sorğu: saxlanmış cavab qaytarıldı, yeni əməliyyat yoxdur.':`Mühərrik: ${t.engine==='llm'?t.model:t.engine==='code'?'qayda kodu':'ehtiyat rejim'}. Qərar: ${t.action}${t.consent&&t.consent!=='none'?', razılıq: '+t.consent:''}${t.pack&&t.pack!=='none'?', paket: '+t.pack:''}. ${t.ms} ms.`))}
+  add(b)};
+const lock=v=>{busy=v;$('send').disabled=v;$('repeat').disabled=v||!sid;$('summary').disabled=v||!sid;document.querySelectorAll('.yes,.no').forEach(b=>b.disabled=true)};
+const post=async(url,body)=>{lock(true);const w=add(el('div','bot')),p=el('p','wait');p.append(el('i'),el('i'),el('i'));p.setAttribute('aria-label','Hackcell yazır');w.append(p);
+  try{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw r.status;const d=await r.json();sid=d.session_id;w.remove();account(d.account);lock(false);bot(d)}
+  catch(e){w.remove();lock(false);const b=el('div','bot');b.append(el('p','',e===429?'Çox sürətli yazırsınız. Bir dəqiqə sonra davam edin.':e===503?'Səhifənin gündəlik sınaq limiti dolub.':'Serverə qoşula bilmədim. Serverin işlədiyini yoxlayıb yenidən cəhd edin.'));add(b)}};
+const send=m=>{m=m.trim();if(!m||busy)return;said.push(m);add(el('div','me',m));$('text').value='';$('tips').hidden=true;post('/ui/turn',sid?{message:m,session_id:sid}:{message:m,fixture:$('fixture').value});$('text').focus()};
+const fresh=()=>{if(busy)return;sid=null;last=null;said=[];$('log').replaceChildren();for(const k of ['mobile','wallet','tariff','line','roaming'])$(k).textContent='—';$('buys').textContent=0;$('packs').replaceChildren();lock(false);$('tips').hidden=false;
+  const b=el('div','bot');b.append(el('p','','Salam, mən Hackcell. Paket seçməyə, balansı yoxlamağa və xidmət problemini həll etməyə kömək edirəm. Ödəniş yalnız sizin təsdiqinizdən sonra olur.'));add(b)};
+$('tips').append(...tips.map(t=>{const b=el('button','',t);b.type='button';b.onclick=()=>send(t);return b}));
+$('form').onsubmit=e=>{e.preventDefault();send($('text').value)};
+$('fresh').onclick=fresh;$('fixture').onchange=fresh;
+$('repeat').onclick=()=>{if(sid&&!busy)post('/ui/repeat',{session_id:sid})};
+$('summary').onclick=async()=>{const a=last,t=`Müraciət: ${said.slice(-3).join(' / ')}\nTarif: ${a?.tariff}. Xətt: ${a?.line==='active'?'açıq':'birtərəfli bağlı'}. Rominq: ${a?.roaming?'aktiv':'bağlı'}.\nMobil balans ${azn(a?.mobile_q||0)}, pulqabı ${azn(a?.wallet_q||0)}. Alış sayı: ${a?.purchases}.`;
+  let ok=true;try{await navigator.clipboard.writeText(t)}catch{ok=false}const b=el('div','bot');b.append(el('p','',(ok?'Xülasə kopyalandı. Onlayn dəstəkdə “Operator” yazıb göndərin.\n\n':'Bu xülasəni onlayn dəstəyə göndərin.\n\n')+t));add(b)};
+$('tech').onclick=()=>{const on=document.body.classList.toggle('tech');$('tech').setAttribute('aria-pressed',on)};
+fresh();
+}
+</script>
+</body>
+</html>

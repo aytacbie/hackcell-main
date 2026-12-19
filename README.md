@@ -1,0 +1,76 @@
+# Hackcell v0.6
+
+Fakturasız xətt abunəçiləri üçün Azərbaycan dilində köməkçi. Çat səhifəsi və `POST /chat` eyni köməkçini işlədir.
+
+**Model danışır, kod qərar verir, hesab xidməti təsdiqləyir.**
+
+## Başlamaq
+
+Python 3.10+ lazımdır. Windows-da `START.bat` faylını açın. Əl ilə:
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe demo.py
+```
+
+Brauzerdə çat açılır. 8080 və ya 8765 portu tutulubsa, boş port seçilir.
+
+## Modeli qoşmaq
+
+`.env.example` faylını `.env` adı ilə kopyalayın və `ANTHROPIC_API_KEY` yazın. Açarı çata, koda və ZIP-ə yazmayın.
+
+| Dəyişən | Mənası |
+|---|---|
+| `AYLA_MODEL` | `claude-sonnet-5-5` (ilkin) |
+| `AYLA_EFFORT` | `low`, `medium` (ilkin), `high`. Dəqiqlik bərabərliyi həll etdiyi üçün ilkin seçim `low` deyil |
+| `AYLA_THINKING` | `adaptive` (ilkin) |
+| `HP_URL` | Təşkilatçının hesab xidməti. `/chat` yalnız bunu işlədir. Bağlantı açıq saxlanır (`link.py`), ödəniş sorğusu heç vaxt öz-özünə təkrarlanmır |
+
+Açar yoxdursa və ya model cavab vermirsə, qayda əsaslı ehtiyat rejim (`manager.py`, `dialogue.py`) işləyir. O, yazı səhvlərini zəif anlayır, amma ödəniş qaydaları eynidir.
+
+## Yoxlama
+
+```powershell
+.\.venv\Scripts\python.exe demo.py --test
+.\.venv\Scripts\python.exe eval_live.py
+```
+
+Birinci əmr pulsuzdur və modelsiz işləyir: 10 açıq ssenari, ödəniş və qərar testləri. İkinci əmr real modeli öz yazdığımız ssenarilərlə yoxlayır: yazı səhvləri, rus dili, razılıq sərhədləri. Dəyişməyən sorğular `.eval_cache.json` faylından pulsuz təkrarlanır, yenilər kredit xərcləyir və xərc `--max` dollarına çatanda dayanır (ilkin 0,25). `--only` bir ssenarini seçir, `--fresh` hamısını yenidən soruşur, `--model claude-haiku-5-5` başqa modeli müqayisə edir.
+
+## Bir mesajın yolu
+
+1. `main.py` sorğunu qəbul edir. Eyni `request_id` və eyni giriş kodu gəlibsə, saxlanmış cavabı qaytarır. Söhbət kilidlənir, `GET /account` oxunur.
+2. `brain.py` üç paketin hər biri üçün uyğunluğu və ödəniş bölgüsünü **modeldən əvvəl** hesablayır.
+3. `model.py` bir çağırışda mesajı, söhbəti, bu hesablamaları və bütün bilik bazasını göndərir. Model istəyi, razılığı, şərtləri, cavabı və mənbələri strukturlaşdırılmış JSON-da qaytarır. Baza kiçik olduğu üçün axtarış yoxdur, yəni lazımi bölmənin tapılmaması riski də yoxdur.
+4. `brain.py` nəticəni yoxlayır: mənbə kodları mövcud olmalı, məbləğlər və USSD kodları bazada və ya hesabda təsdiqlənməlidir. Keçməsə, bir dəfə yenidən soruşulur, yenə keçməsə, cavab göndərilmir.
+5. `payment.py` təklifi, bölgünü və nəticəni yazır. Model bu mətnləri yazmır.
+
+Alış yalnız bunların hamısı doğru olanda gedir: əvvəlki cavabda təklif göstərilib, razılıq birmənalıdır, mesajda yeni şərt və sual yoxdur, pulqabı qadağan edilməyib, hesabın versiyası və qalıqları dəyişməyib.
+
+Nəticə itəndə (503, bağlantı) qəbz `GET /account` ilə yoxlanılır. Yenə aydın deyilsə, növbəti mesajda hesabın versiyası alışın olub-olmadığını göstərir. İkinci ödəniş göndərilmir.
+
+Giriş kodu modelə, jurnala və bazaya yazılmır, təkrarı tanımaq üçün yalnız SHA-256 izi saxlanır. Kart nömrəsinə bənzər rəqəmlər modelə getməzdən əvvəl gizlədilir.
+
+## Əlavə funksiya: Pulum hara gedir?
+
+“Balansımdan hər gün 35 qəpik gedir” yazın. `charges.py` bilik bazasındakı 30 abunə qiymətini və onların 2–3-lük birləşmələrini yoxlayır, uyğun xidməti, dayandırma kodunu, 30 günlük və illik xərci göstərir. SMS göndərən nömrə və ya xidmətin adı deyiləndə siyahı daralır. Səhifədə kart açılır, SMS mətni kopyalanır, bir xidməti və şirkətin bütün xidmətlərini dayandırmaq ayrıca göstərilir. Hesabda çıxılma tarixçəsi olmadığı üçün nəticə ehtimal kimi deyilir.
+
+## Server
+
+```powershell
+.\.venv\Scripts\python.exe run.py
+```
+
+`PORT` və `HOST` mühit dəyişənləri dəstəklənir, `Dockerfile` hazırdır. HTTPS, bir proses (worker) və dayanmadan işləyən server lazımdır. Çat səhifəsi öz lokal simulyatorunu işlədir və o, internetə çıxmır. Səhifədə gündə 100 mesaj limiti var (`AYLA_UI_DAILY`), `/chat` bu limitə daxil deyil.
+
+Təhvil faylları: `python package.py T07 "Komanda adı" https://ünvan/chat` əmri `T07.zip` və `T07.txt` yaradır. `.env`, bazalar və `.venv` arxivə düşmür.
+
+## Məhdudiyyətlər
+
+- Yalnız üç paket alına bilir. Tarif dəyişmək, ləğv və yükləmə üçün kod göstərilir, əməliyyat aparılmır.
+- Rəqəm və kod yoxlanılır, amma cümlənin mənasını proqram sübut edə bilmir. Bunu `eval_live.py` ilə ölçürük.
+
+## Hazır işlər
+
+HackProp dəstindən: `service.py`, `hp_client.py`, `practice.py`, `check_public.py`, sınaq JSON-ları, `kb/`, `API.md`, `Numuneler.md`. Kitabxanalar: FastAPI, Uvicorn, Pydantic, Anthropic SDK. Kod AI köməyi ilə yazılıb.
