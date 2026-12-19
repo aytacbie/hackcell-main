@@ -43,7 +43,7 @@ Birinci əmr pulsuzdur və modelsiz işləyir: 10 açıq ssenari, ödəniş və 
 
 1. `main.py` sorğunu qəbul edir. Eyni `request_id` və eyni giriş kodu gəlibsə, saxlanmış cavabı qaytarır. Söhbət kilidlənir, `GET /account` oxunur.
 2. `brain.py` üç paketin hər biri üçün uyğunluğu və ödəniş bölgüsünü **modeldən əvvəl** hesablayır.
-3. `retrieval.py` bilik bazasından mesaja uyğun 12 bölməni seçir (aşağıda: RAG). `model.py` bir çağırışda mesajı, söhbəti, bu hesablamaları və seçilmiş bölmələri göndərir. Model istəyi, razılığı, şərtləri, cavabı və mənbələri strukturlaşdırılmış JSON-da qaytarır.
+3. `retrieval.py` bilik bazasından mesaja uyğun 20 bölməni seçir (aşağıda: RAG). `model.py` bir çağırışda mesajı, söhbəti, bu hesablamaları və seçilmiş bölmələri göndərir. Model istəyi, razılığı, şərtləri, cavabı və mənbələri strukturlaşdırılmış JSON-da qaytarır.
 4. `brain.py` nəticəni yoxlayır: mənbə kodu modelə göstərilən bölmələrdən olmalı, məbləğlər və USSD kodları bazada və ya hesabda təsdiqlənməlidir. `pairs.py` paketin həcmini, qiymətini və müddətini birlikdə tutuşdurur: 6 GB-ın qiyməti 3 GB üçün keçmir. Keçməsə, bir dəfə yenidən soruşulur, yenə keçməsə, cavab göndərilmir.
 5. `payment.py` təklifi, bölgünü və nəticəni yazır. Model bu mətnləri yazmır.
 
@@ -58,7 +58,7 @@ Giriş kodu modelə, jurnala və bazaya yazılmır, təkrarı tanımaq üçün y
 | Hissə | Nə daxildir | Harada göndərilir |
 |---|---|---|
 | Daimi (`HOT`, 35 bölmə) | satılan paket və tariflər, alış qaydaları, bağlı xətt, dəstək | sistem mesajında, keşdən oxunur |
-| Axtarılan (12 bölmə) | qalan bütün baza | mesajla birlikdə |
+| Axtarılan (20 bölmə) | qalan bütün baza | mesajla birlikdə |
 | Davam | abunəçinin öz tarifi və son cavabların mənbələri (ən çox 4) | mesajla birlikdə |
 
 - **Axtarış:** üç sıralama RRF ilə birləşdirilir: tam sözlər (BM25), üçhərfli hissələr (yazı səhvi, şəkilçi) və məna (vektor bazası). Kiril yazısı latına çevrilir. Hazır söz lüğəti yoxdur.

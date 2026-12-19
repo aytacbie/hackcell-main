@@ -20,7 +20,7 @@ def context(talk, n=-1):
 
 class Search(unittest.TestCase):
     def test_needed_sections_are_found(self):
-        for (name, rows), least in zip(sets().items(), (.92, .97, .93, 1)):
+        for (name, rows), least in zip(sets().items(), (.95, .99, .97, 1)):
             self.assertGreaterEqual(1 - len(missed(rows)) / len(rows), least, name)
 
     def test_clean_query_finds_what_the_message_missed(self):
@@ -104,6 +104,7 @@ class Route(unittest.TestCase):
         self.assertEqual(len(c.seen), 2)
         self.assertIn("Operator", text)
 
+    @patch.object(retrieval, "TOP", 5)  # so that the first search misses
     def test_rejected_reply_gets_a_wider_search(self):
         c = Talk()
         self.assertNotIn("NET-28", retrieval.select("как проверить остаток трафика", (), ACCOUNTS["split"]))

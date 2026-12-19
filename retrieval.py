@@ -16,7 +16,7 @@ from itertools import zip_longest
 from knowledge import KB, grams, norm, tokens
 
 FULL = os.getenv("AYLA_RAG") == "off"  # the whole base in every request, to compare the two ways
-TOP = int(os.getenv("AYLA_TOP", "12"))  # sections found for one message
+TOP = int(os.getenv("AYLA_TOP", "20"))  # sections found for one message
 WIDE = 14  # second search, when the model says that the first one was not enough
 
 HOT = tuple(k for k in (
