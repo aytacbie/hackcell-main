@@ -204,7 +204,7 @@ def handle(message, rid, state, account, call, checkpoint, started=None):
                 trace["search"] = wanted
             except model.Unavailable:  # no time left: what was understood stays valid, the missing fact goes to support
                 pass
-        trace["sections"] = found
+        trace.update(sections=found, always=len(retrieval.HOT), total=len(retrieval.KB))
         seen = retrieval.shown(found)
         said, problem = verified(reading, account, state, message, history, seen)
         if problem:

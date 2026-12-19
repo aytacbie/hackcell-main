@@ -88,6 +88,8 @@ class Route(unittest.TestCase):
         self.assertTrue(any(x.startswith("[ID-0") for x in shown))
         self.assertLessEqual(len(shown), retrieval.TOP + 5)
         self.assertEqual(c.trace["sections"][0] in KB, True)
+        self.assertEqual((c.trace["always"], c.trace["total"]), (len(retrieval.HOT), len(KB)))  # the page shows both parts
+        self.assertFalse(set(c.trace["sections"]) & set(retrieval.HOT))
 
     def test_second_search(self):
         c = Talk()

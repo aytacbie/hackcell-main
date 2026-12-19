@@ -1194,7 +1194,7 @@
               el(
                 "div",
                 "trace",
-                `Axtarış (RAG): 161 bölmədən ${d.trace.sections.length} seçildi: ${d.trace.sections.join(", ")}.${d.trace.search ? ` İkinci axtarış: “${d.trace.search}”.` : ""}`,
+                `Axtarış (RAG): ${d.trace.always} əsas bölmə həmişə oxunur. Qalan ${d.trace.total - d.trace.always} bölmədən ${d.trace.sections.length} bölmə axtarışla seçildi: ${d.trace.sections.join(", ")}.${d.trace.search ? ` İkinci axtarış: “${d.trace.search}”.` : ""}`,
               ),
             );
           if (d.account?.log) {
