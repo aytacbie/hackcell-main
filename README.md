@@ -67,7 +67,7 @@ Giriş kodu modelə, jurnala və bazaya yazılmır, təkrarı tanımaq üçün y
 - **Yoxlama:** modelə göstərilməyən bölmə, qiymət və kod sübut sayılmır.
 - **Ölçü:** `python measure_retrieval.py` (pulsuz) RAG-ı 212 öz sualımızda, onların səhv yazılmış variantında və 11 açıq sualda yoxlayır. `AYLA_RAG=off` müqayisə üçün bütün bazanı göndərir.
 - **Böyük baza:** söz indeksi tərsinədir. Vektor axtarışı 50 000 süni vektorda təxminən 35 ms çəkir. Milyonlarla bölmə üçün yalnız `VectorDB` sinfini ayrıca vektor serveri ilə əvəz etmək lazımdır.
-- **Yaddaş:** embedding ilə proses 450–550 MB tutur, serverdə ən azı 1 GB seçin. `AYLA_EMBED=0` onu söndürür, söz axtarışı tək işləyir. `/health` cavabında `search`: `hybrid`, `words` və ya `full`.
+- **Yaddaş:** embedding ilə proses 540–620 MB tutur, serverdə ən azı 1 GB seçin. `AYLA_EMBED=0` onu söndürür, söz axtarışı tək işləyir. `/health` cavabında `search`: `hybrid`, `words` və ya `full`.
 
 Baza dəyişəndə JSONL faylını əvəz edin və `python -m unittest test_retrieval` işlədin. Yeni satılan məhsulun kodunu `HOT` siyahısına əlavə edin.
 
