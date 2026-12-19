@@ -65,7 +65,8 @@ async def invalid(_, exc):
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "engine": "llm" if model.enabled() else "offline", "model": model.MODEL}
+    return {"status": "ok", "engine": "llm" if model.enabled() else "offline", "model": model.MODEL,
+            "accounts": "local" if BASE.startswith(("http://127.0.0.1", "http://localhost")) else "organizer"}
 
 
 def process(t, base):
