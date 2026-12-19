@@ -1189,6 +1189,24 @@
               ),
             );
           }
+          if (d.account?.log) {
+            const a = d.account,
+              names = {
+                start: "hesab açıldı",
+                turn: "mesaj",
+                activated: "ALIŞ",
+                rejected: "rədd",
+                reply_missing: "cavab itdi",
+                replay: "təkrar, yeni ödəniş yoxdur",
+              };
+            b.append(
+              el(
+                "div",
+                "trace",
+                `Hesab xidməti (service.py): mobil ${azn(a.mobile_q)}, pulqabı ${azn(a.wallet_q)}, alış ${a.purchases}, versiya ${a.version}, qəbz ${a.receipt?.receipt_id || "yoxdur"}. Jurnal: ${a.log.map((x) => names[x] || x).join(" → ")}.`,
+              ),
+            );
+          }
           add(b);
         };
         const lock = (v) => {

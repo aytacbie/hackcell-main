@@ -142,6 +142,7 @@ def visible(sid):
     tariff = KB.get(a["tariff"], {}).get("title", a["tariff"])
     return {"tariff": tariff, "tariff_id": a["tariff"], "line": a["line_status"], "roaming": a["roaming_active"], "mobile_q": a["mobile_q"],
             "wallet_q": a["wallet_q"], "purchases": report["purchases"], "receipt": a["last_receipt"],
+            "version": a["version"], "log": [e["event"] for e in report["events"]],
             "packs": [{**p, "gb": PACKS[p["pack_id"]][0], "days": PACKS[p["pack_id"]][1]} for p in a["packs"]]}
 
 
