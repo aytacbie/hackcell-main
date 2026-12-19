@@ -14,6 +14,8 @@ if errorlevel 1 goto fail
 :deps
 ".venv\Scripts\python.exe" -m pip install -r requirements.txt
 if errorlevel 1 goto fail
+".venv\Scripts\python.exe" -m pip install -r requirements-embed.txt
+".venv\Scripts\python.exe" get_embedder.py
 echo Hackcell acilir. Dayandirmaq ucun Ctrl+C
 ".venv\Scripts\python.exe" demo.py
 if errorlevel 1 goto fail

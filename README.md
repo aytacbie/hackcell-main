@@ -10,7 +10,8 @@ Python 3.10+ lazımdır. Windows-da `START.bat` faylını açın. Əl ilə:
 
 ```powershell
 py -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-embed.txt
+.\.venv\Scripts\python.exe get_embedder.py
 .\.venv\Scripts\python.exe demo.py
 ```
 
@@ -60,11 +61,13 @@ Giriş kodu modelə, jurnala və bazaya yazılmır, təkrarı tanımaq üçün y
 | Axtarılan (12 bölmə) | qalan bütün baza | mesajla birlikdə |
 | Davam | abunəçinin öz tarifi və son cavabların mənbələri (ən çox 4) | mesajla birlikdə |
 
-- **Axtarış:** tam sözlər (BM25) və üçhərfli hissələr (yazı səhvi, şəkilçi), nəticələr RRF ilə birləşdirilir. Kiril yazısı latına çevrilir. Hazır söz lüğəti yoxdur.
+- **Axtarış:** üç sıralama RRF ilə birləşdirilir: tam sözlər (BM25), üçhərfli hissələr (yazı səhvi, şəkilçi) və məna (vektor bazası). Kiril yazısı latına çevrilir. Hazır söz lüğəti yoxdur.
+- **Vektor bazası:** `vectors.py`, sqlite-vec, bir fayl (`vectors.sqlite3`), ayrıca server istəmir. Vektorları `multilingual-e5-small` bu kompüterdə hesablayır, mesaj bunun üçün heç yerə göndərilmir. Baza dəyişəndə yalnız yeni və dəyişmiş bölmələr yenidən hesablanır.
 - **İkinci axtarış:** lazım olan fakt gəlməyibsə, model mövzunu ədəbi dildə yazır və proqram bir dəfə daha geniş axtarır. Vaxt çatmasa, müştəri dəstəyə yönəldilir.
 - **Yoxlama:** modelə göstərilməyən bölmə, qiymət və kod sübut sayılmır.
 - **Ölçü:** `python measure_retrieval.py` (pulsuz) RAG-ı 212 öz sualımızda, onların səhv yazılmış variantında və 11 açıq sualda yoxlayır. `AYLA_RAG=off` müqayisə üçün bütün bazanı göndərir.
-- **Böyük baza:** indeks tərsinədir, 3 000 əlavə bölmə ilə axtarış bir neçə millisaniyə çəkir. Məna üzrə üçüncü sıralama (`embedder.py`, `multilingual-e5-small`) `AYLA_EMBED=1` ilə qoşulur, təxminən 600 MB yaddaş istəyir və ilkin olaraq sönülüdür.
+- **Böyük baza:** söz indeksi tərsinədir. Vektor axtarışı 50 000 süni vektorda təxminən 35 ms çəkir. Milyonlarla bölmə üçün yalnız `VectorDB` sinfini ayrıca vektor serveri ilə əvəz etmək lazımdır.
+- **Yaddaş:** embedding ilə proses 450–550 MB tutur, serverdə ən azı 1 GB seçin. `AYLA_EMBED=0` onu söndürür, söz axtarışı tək işləyir. `/health` cavabında `search`: `hybrid`, `words` və ya `full`.
 
 Baza dəyişəndə JSONL faylını əvəz edin və `python -m unittest test_retrieval` işlədin. Yeni satılan məhsulun kodunu `HOT` siyahısına əlavə edin.
 
@@ -93,4 +96,4 @@ Təhvil faylları: `python package.py T07 "Komanda adı" https://ünvan/chat` ə
 
 ## Hazır işlər
 
-HackProp dəstindən: `service.py`, `hp_client.py`, `practice.py`, `check_public.py`, sınaq JSON-ları, `kb/`, `API.md`, `Numuneler.md`. Kitabxanalar: FastAPI, Uvicorn, Pydantic, Anthropic SDK. İstəyə bağlı: NumPy, ONNX Runtime, Tokenizers və `intfloat/multilingual-e5-small` (MIT). Kod AI köməyi ilə yazılıb.
+HackProp dəstindən: `service.py`, `hp_client.py`, `practice.py`, `check_public.py`, sınaq JSON-ları, `kb/`, `API.md`, `Numuneler.md`. Kitabxanalar: FastAPI, Uvicorn, Pydantic, Anthropic SDK. NumPy, ONNX Runtime, Tokenizers, sqlite-vec. Embedding modeli: `intfloat/multilingual-e5-small` (MIT). Kod AI köməyi ilə yazılıb.

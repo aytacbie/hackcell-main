@@ -1,8 +1,11 @@
 """RAG route without a model: the right sections are found, only shown sections count as evidence, a large base stays fast."""
 import json
 import random
+import tempfile
 import time
 import unittest
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from unittest.mock import patch
 import retrieval
 from knowledge import KB
@@ -126,6 +129,73 @@ class Route(unittest.TestCase):
         for k in retrieval.HOT:
             self.assertIn(f"[{k}]", model.SYSTEM[0]["text"])
         self.assertNotIn("[FIB-01]", model.SYSTEM[0]["text"])
+
+
+try:
+    import numpy
+    import sqlite_vec
+    import vectors
+except ImportError:
+    vectors = None
+
+
+class FakeEmbedder:
+    """Counts of letters instead of a model: enough to check the database itself."""
+    def __init__(self):
+        self.seen = []
+
+    def vectors(self, texts):
+        self.seen += texts
+        rows = numpy.array([[t.removeprefix("passage: ").count(chr(97 + i % 26)) + .01 for i in range(384)] for t in texts], dtype=numpy.float32)
+        return rows / numpy.linalg.norm(rows, axis=1, keepdims=True)
+
+    def query(self, text):
+        return self.vectors([text])[0].tobytes()
+
+
+@unittest.skipUnless(vectors, "pip install -r requirements-embed.txt")
+class VectorDatabase(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        self.addCleanup(folder.cleanup)
+        self.path = str(Path(folder.name) / "v.sqlite3")
+
+    def make(self, passages):
+        db = vectors.VectorDB(passages, FakeEmbedder(), self.path)
+        self.addCleanup(db.db.close)
+        return db
+
+    def test_only_changed_sections_are_embedded_again(self):
+        self.assertEqual(self.make({"A": "aaa", "B": "bbb", "C": "ccc"}).changed, (3, 0))
+        self.assertEqual(self.make({"A": "aaa", "B": "bbb", "C": "ccc"}).changed, (0, 0))
+        db = self.make({"A": "aaa", "B": "zzz", "D": "ddd"})
+        self.assertEqual(db.changed, (2, 2))
+        self.assertEqual(sorted(db.embedder.seen), ["passage: ddd", "passage: zzz"])
+        self.assertEqual(set(db.scores("z")), {"A", "B", "D"})
+        self.assertEqual(max(db.scores("zz"), key=db.scores("zz").get), "B")
+
+    def test_damaged_file_does_not_stop_the_search(self):
+        Path(self.path).write_bytes(b"not a database" * 500)
+        self.assertEqual(max((s := self.make({"A": "aaa", "B": "bbb"}).scores("a")), key=s.get), "A")
+
+    def test_many_threads(self):
+        db = self.make({chr(97 + i): chr(97 + i) * 5 for i in range(26)})
+        with ThreadPoolExecutor(8) as pool:
+            best = list(pool.map(lambda c: max((s := db.scores(c)), key=s.get), "abcdefgh" * 10))
+        self.assertEqual("".join(best), "abcdefgh" * 10)
+
+    def test_real_index_matches_the_base(self):
+        if retrieval.kind() != "hybrid":
+            self.skipTest("python get_embedder.py")
+        db = retrieval.vectors()
+        self.assertEqual({i for i, in db.db.execute("select id from sections")}, set(KB))
+        near = list(db.scores("nömrəmi elektron karta keçirmək istəyirəm"))[:5]  # the word "eSIM" is not said
+        self.assertGreaterEqual(sum(k.startswith("ESIM") for k in near), 2)
+
+    def test_search_without_vectors(self):
+        with patch.object(retrieval, "_vectors", False):
+            self.assertEqual(retrieval.kind(), "words")
+            self.assertIn("KIN-01", retrieval.select("Kinon neçəyədir?"))
 
 
 if __name__ == "__main__":

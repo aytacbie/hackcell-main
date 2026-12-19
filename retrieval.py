@@ -2,8 +2,9 @@
 
 Two tiers. HOT sections (what we sell, how a purchase works, where to get help) are in every request, inside the cached
 system prompt, where a token costs 1/20 of a normal one. Everything else is found by search and sent with the message.
-The search joins rankings of whole words (BM25) and of three-letter pieces (typos, endings). The index is inverted, so a
-query touches only its own terms. Ranking by meaning (embedder.py) is optional: AYLA_EMBED=1.
+The search joins three rankings: whole words (BM25), three-letter pieces (typos, endings) and meaning (a vector database,
+vectors.py). The word index is inverted, so a query touches only its own terms. Without the embedding files, or with
+AYLA_EMBED=0, the first two still work.
 """
 import json
 import math
@@ -81,30 +82,30 @@ class Index:
 
 
 INDEX = Index(KB)
-_embedder, _guard = None, threading.Lock()
+_vectors, _guard = None, threading.Lock()
 
 
-def embedder():
-    """None unless it was asked for and its files are there; search then uses words only."""
-    global _embedder
+def vectors():
+    """None when its files or libraries are missing; search then uses words only."""
+    global _vectors
     with _guard:
-        if _embedder is None:
-            _embedder = False
-            if os.getenv("AYLA_EMBED") == "1":
+        if _vectors is None:
+            _vectors = False
+            if os.getenv("AYLA_EMBED") != "0":
                 try:
-                    from embedder import Embedder
-                    _embedder = Embedder({k: passage(v) for k, v in KB.items()})
+                    from vectors import Embedder, VectorDB
+                    _vectors = VectorDB({k: passage(v) for k, v in KB.items()}, Embedder())
                 except Exception as error:  # search must never stop the assistant
-                    print(json.dumps({"event": "embedder_off", "type": type(error).__name__}), flush=True)
-        return _embedder or None
+                    print(json.dumps({"event": "vectors_off", "type": type(error).__name__}), flush=True)
+        return _vectors or None
 
 
 def kind():
-    return "full" if FULL else "hybrid" if embedder() else "words"
+    return "full" if FULL else "hybrid" if vectors() else "words"
 
 
 def rank(text):
-    engine = embedder()
+    engine = vectors()
     return INDEX.rank(text, engine.scores(text) if engine else None)
 
 
