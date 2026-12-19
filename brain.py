@@ -9,6 +9,7 @@ import charges
 import manager
 import model
 import retrieval
+from budget import TARIFFS
 from pairs import mismatch
 from knowledge import KB, answer
 from payment import PACKS, balances, budget_advice, confirm, money, quote, reconcile, settled
@@ -26,9 +27,11 @@ def status(account, state, pack_id):
     gb, days, price = PACKS[pack_id]
     refusal = budget_advice(account, probe, pack_id)
     mobile = min(account["mobile_q"], price)
+    twin = [f"{KB[k]['title']} ({k}): {t[2]} gün, {money(t[3])}" for k, t in TARIFFS.items() if t[0] == gb * 1000]
     return {"hecm": f"{gb} GB", "muddet": f"{days} gün", "qiymet": money(price), "avtomatik_yenilenir": True,
             "veziyyet": re.sub(r"\s*[^.?!]*\?", "", refusal["reply"]) if refusal else
-            f"almaq olar: mobil balansdan {money(mobile)}, pulqabından {money(price-mobile)}"}
+            f"almaq olar: mobil balansdan {money(mobile)}, pulqabından {money(price-mobile)}",
+            **({"eyni_hecmli_tarif": twin[0]} if twin else {})}
 
 
 def facts(account, state):

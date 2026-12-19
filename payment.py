@@ -19,7 +19,7 @@ def blocked():
 def quote(a, state, pid, rid, buy):
     gb, days, price = PACKS[pid]
     desc = f"{gb} GB əlavə internet {days} gün üçün {money(price)}-dir. Avtomatik yenilənir. Tarifiniz dəyişmir."
-    ids = [pid, "GEN-01"]
+    ids = [pid]
     if a["line_status"] != "active":
         return blocked()
     if a["packs"]:
@@ -33,7 +33,7 @@ def quote(a, state, pid, rid, buy):
             desc += f" İstifadə {last['used_pct']}% olduğu üçün 95% şərti ödənir."
         desc += " Əvvəlki paket müddəti bitənədək qalır, yalnız sonuncu paket yenilənəcək."
         ids.append("NET-25")
-    advice = budget_advice(a,state,pid)
+    advice = budget_advice(a,state,pid,buy)
     if advice:
         return advice
     mobile = min(a["mobile_q"], price)
@@ -47,7 +47,7 @@ def quote(a, state, pid, rid, buy):
         return answer(desc + " Hazırkı hesabınızla almaq mümkündür." + split + " ödənər. Hələ ödəniş edilməyib. Təklifi hazırlayım?", *ids)
     state["quote"] = dict(quote_request_id=rid, pack_id=pid, version=a["version"],
                           mobile_q=mobile, wallet_q=wallet)
-    return answer(f"{desc} Bu alış üçün mobil balansdan {money(mobile)}, pulqabından {money(wallet)} tutulacaq. Təsdiq edirsiniz?", *ids,"HP-05","HP-06")
+    return answer(f"{desc} Bu alış üçün mobil balansdan {money(mobile)}, pulqabından {money(wallet)} tutulacaq. Təsdiq edirsiniz?", *ids, *(["HP-05"] if wallet else []))
 
 
 def reconcile(state, account):
@@ -99,7 +99,7 @@ def confirm(q, a, state, call, checkpoint):
     return reconcile(state,updated)
 
 
-def budget_advice(a, state, pid):
+def budget_advice(a, state, pid, buy=False):
     """Read-only eligibility check. Never creates a quote or changes the requested volume."""
     if a["line_status"] != "active":
         return blocked()
@@ -130,26 +130,32 @@ def budget_advice(a, state, pid):
         else:
             parts.append(f"Pulqabından istifadə etmədən mobil balansınızda {money(mobile)} var.")
         parts.append(f"Alış üçün {money(price-available)} çatmır.")
-        ids.append("HP-05")
+        if wallet:
+            ids.append("HP-05")
     else:
         return None
+    if buy:
+        parts.append("Ödəniş edilmədi.")
 
     options = [(v,p,k) for k,(v,d,p) in PACKS.items()
                if d==days and v<gb and p<=available and (cap is None or p<=cap)
                and v>=state.get("min_gb",0) and not restricted(v)]
     if options:
         v,p,key=max(options)
-        ids.append(key)
-        parts.append(f"Eyni müddətə {v} GB paketini {money(p)}-ə seçə bilərsiniz.")
-        if p>mobile:
-            ids.append("HP-05")
-            parts.append(f"Razılığınızla {money(p-mobile)} pulqabından ödənə bilər.")
+        if over:  # inside the budget: the price is what was asked for
+            ids.append(key)
+            parts.append(f"Eyni müddətə {v} GB paketini {money(p)}-ə seçə bilərsiniz.")
+            if p>mobile:
+                ids.append("HP-05")
+                parts.append(f"Razılığınızla {money(p-mobile)} pulqabından ödənə bilər.")
+        else:
+            parts.append(f"Vəsaitiniz eyni müddətə {v} GB paketinə çatır.")
         if last and v<PACKS[last["pack_id"]][0]:
             ids.append("NET-24")
-        parts.append(f"{v} GB üçün ödəniş bölgüsünü göstərim?")
+        parts.append("Şərtlərini və ödəniş bölgüsünü göstərim?")
         state["alternative"]=key
     elif over:
         parts.append("Büdcəni və ya müddəti dəyişmək istəyirsiniz?")
     else:
-        parts.append("Başqa müddətə paket axtaraq?")
+        parts.append("Başqa müddət və ya həcm uyğundursa, yazın.")
     return answer(" ".join(parts),*ids)
