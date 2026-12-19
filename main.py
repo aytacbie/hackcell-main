@@ -6,7 +6,7 @@ import sqlite3
 import time
 from contextlib import asynccontextmanager, closing
 from pathlib import Path
-from threading import Lock
+from threading import Lock, Thread
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
@@ -32,9 +32,18 @@ with closing(sqlite3.connect(db_path)) as db:
     """)
 
 
+def stay_awake():
+    """A host may put a silent service to sleep, and the first request after that can fail. Costs no model calls."""
+    domain = os.getenv("RAILWAY_PUBLIC_DOMAIN")
+    while domain:
+        time.sleep(180)
+        link.request(f"https://{domain}/health", timeout=10)
+
+
 @asynccontextmanager
 async def lifespan(_):
     model.keep_warm()
+    Thread(target=stay_awake, daemon=True).start()
     yield
 
 
