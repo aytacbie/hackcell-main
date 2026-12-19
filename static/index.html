@@ -766,7 +766,7 @@
         <button id="planner" data-i="sliders">Büdcə planlayıcısı</button>
         <button id="summary" data-i="copy">Xülasəni kopyala</button>
         <button id="tech" aria-pressed="false" data-i="code">
-          Texniki məlumat
+          Mənbələr və texniki məlumat
         </button>
         <button id="repeat" data-i="repeat">Son sorğunu təkrarla</button>
         <label class="small"
@@ -854,6 +854,7 @@
             placeholder="Mesajınızı yazın…"
           /><button id="send" aria-label="Göndər" data-i="send"></button>
         </form>
+        <div id="feedbackStatus" role="status" style="text-align:center;color:var(--p);font-size:14px"></div>
         <footer>
           Ödənişlər şərtidir. Alış yalnız təsdiqinizlə həyata keçirilir.
         </footer>
@@ -903,6 +904,116 @@
       </div>
     </dialog>
     <script>
+function setupHackcellFeedback({composer, startNew}) {
+  const styles=document.createElement('style')
+  styles.textContent=`
+  .hc-vote,.hc-actions{display:flex;gap:5px;align-items:center}
+  .hc-vote button,.hc-end,.hc-modal button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;border-radius:12px;padding:8px}
+  .hc-vote button{display:grid;place-items:center;opacity:.7;min-width:36px;min-height:36px}
+  .hc-vote button:hover,.hc-modal button:hover,.hc-end:hover{background:#8882}
+  .hc-vote button[aria-pressed=true]{color:var(--p);background:#8662ff22;opacity:1}
+  body:not(.tech) .bot > details,body:not(.tech) .plan .src,body:not(.tech) #repeat{display:none}
+  .hc-vote{margin:6px 0 -8px -7px;color:var(--mute)}
+  .hc-vote button:focus-visible,.hc-modal button:focus-visible,.hc-end:focus-visible{outline:2px solid var(--p)}
+  .hc-modal .hc-actions{display:grid;grid-template-columns:1fr;gap:3px}
+  .hc-modal .hc-save{grid-row:1;padding:12px}
+  .hc-modal .hc-cancel{grid-row:3;color:var(--mute)}
+  .hc-modal small{color:var(--mute)}
+  .hc-end + footer{margin-top:5px}
+  .hc-end{color:var(--mute);display:block;margin:4px auto;font-size:13px}
+  .hc-end[hidden]{display:none}
+  .hc-modal{box-sizing:border-box;background:var(--white);color:var(--ink);font:inherit;border:0;border-radius:24px;padding:26px;width:min(390px,92vw);text-align:center;box-shadow:0 20px 80px #14112833}
+  .hc-modal::backdrop{background:#17113166;backdrop-filter:blur(4px)}
+  .hc-modal h2{font-size:20px;line-height:1.35;margin:8px 0}
+  .hc-modal .hc-stars{display:flex;justify-content:center;margin:16px 0}
+  .hc-stars button{font-size:clamp(26px,8vw,36px);padding:3px;color:#9998;width:18%}
+  .hc-stars button.active{color:#eaa114}
+  .hc-actions{justify-content:center;flex-wrap:wrap;font-size:14px}
+  .hc-modal .hc-save{color:white;background:#6841ce;padding:11px 16px}
+  .hc-modal .hc-save:disabled{opacity:.45;cursor:default}
+  .hc-modal .hc-save:enabled:hover{background:#5530b8}
+  `
+  document.head.append(styles)
+  const end=document.createElement('button')
+  end.type='button'
+  end.className='hc-end'
+  end.textContent='Söhbəti bitir'
+  end.hidden=true
+  composer.after(end)
+  const dialog=document.createElement('dialog')
+  dialog.className='hc-modal'
+  dialog.setAttribute('aria-labelledby','hc-title')
+  dialog.innerHTML='<h2 id="hc-title">Söhbəti necə qiymətləndirirsiniz?</h2><div class="hc-stars" role="group" aria-label="Ulduz sayı"></div><small>Rəy yalnız bu cihazda saxlanılır.</small><div class="hc-actions"><button disabled class="hc-save">Təsdiqlə</button><button class="hc-skip">Qiymətləndirmədən bitir</button><button class="hc-cancel">Geri</button></div>'
+  document.body.append(dialog)
+  const stars=dialog.querySelector('.hc-stars'), save=dialog.querySelector('.hc-save')
+  const makeId=()=>globalThis.crypto?.randomUUID?.() || Date.now()+"-"+Math.random()
+  let score=0, index=0, session=makeId()
+  function record(key,value){
+    try{
+      const data=JSON.parse(localStorage.getItem('hackcell.ratings.v1')||'[]')
+      const entries=data.filter(x=>x.id!==key)
+      if(value) entries.push({id:key,value})
+      localStorage.setItem('hackcell.ratings.v1',JSON.stringify(entries.slice(-300)))
+    }catch{} // Private browsing may disable storage.
+  }
+  function paint(n){
+    Array.from(stars.children).forEach((b,i)=>{
+      b.classList.toggle('active',i<n)
+      b.setAttribute('aria-pressed',String(i+1===score))
+    })
+  }
+  for(let n=1;n<=5;n++){
+    const b=document.createElement('button')
+    b.textContent='★'
+    b.setAttribute('aria-label',n+' ulduz')
+    b.onmouseenter=()=>paint(n)
+    b.onclick=()=>{score=n;paint(n);save.disabled=false}
+    stars.append(b)
+  }
+  stars.onmouseleave=()=>paint(score)
+  end.onclick=()=>{score=0;paint(0);save.disabled=true;dialog.showModal()}
+  dialog.querySelector('.hc-cancel').onclick=()=>dialog.close()
+  function reset(){
+    dialog.close()
+    end.hidden=true
+    session=makeId()
+    index=0
+  }
+  function finish(rated){
+    if(rated && score)record(session+'.stars',score)
+    startNew()
+    const note=document.getElementById("feedbackStatus")
+    note.textContent=rated?"Rəyiniz üçün təşəkkür edirik!":"Söhbət bitdi."
+    clearTimeout(note.timer)
+    note.timer=setTimeout(()=>{note.textContent=""},3200)
+  }
+  save.onclick=()=>finish(true)
+  dialog.querySelector('.hc-skip').onclick=()=>finish(false)
+  function attach(reply){
+    if(reply.querySelector('.hc-vote'))return
+    end.hidden=false
+    const row=document.createElement('div'), key=session+'.'+(++index)
+    row.className='hc-vote'
+    for(const sign of [1,-1]){
+      const b=document.createElement('button')
+      b.type='button'
+      b.title=sign===1?'Bəyəndim':'Bəyənmədim'
+      b.setAttribute('aria-label',b.title)
+      b.setAttribute('aria-pressed','false')
+      b.innerHTML='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.7"><path d="M7 10H3v11h4z M7 10l5-8q4 0 2 7h5q3 0 2 4l-2 7q-.4 1-2 1H7z"/></svg>'
+      if(sign<0)b.firstChild.style.transform='rotate(180deg)'
+      b.onclick=()=>{
+        const selected=b.getAttribute('aria-pressed')!=='true'
+        for(const item of row.children)item.setAttribute('aria-pressed',String(item===b&&selected))
+        record(key,selected?sign:0)
+      }
+      row.append(b)
+    }
+    reply.append(row)
+  }
+  return {attach,reset,end}
+}
+
       {
         const $ = (id) => document.getElementById(id),
           azn = (q) => (q / 100).toFixed(2).replace(".", ",") + " AZN";
@@ -920,6 +1031,7 @@
           said = [];
         const add = (n) => {
         const log = $("log");
+        if (n.className === "bot" && n.firstChild) feedback.attach(n);
         log.append(n);
         // A long answer opens at its beginning: the last question stays at the top.
         const asked = [...log.querySelectorAll(".me")].pop();
@@ -1220,6 +1332,7 @@
         const lock = (v) => {
           busy = v;
           $("fixture").disabled = $("fresh").disabled = v;
+          feedback.end.disabled = v;
           $("send").disabled = v;
           $("repeat").disabled = v || !sid;
           $("summary").disabled = v || !sid || !last;
@@ -1583,6 +1696,7 @@
         const fresh = async () => {
           if (busy) return;
           closeMenu();
+          feedback.reset();
           sid = null;
         said = [];
         leak = 0;
@@ -1601,6 +1715,7 @@
             if (epoch === id && !sid && !busy) account(a);
           } catch {}
         };
+        const feedback = setupHackcellFeedback({composer:$("form"),startNew:fresh});
         $("menu").onclick = () => document.body.classList.add("open");
         $("shade").onclick = $("close").onclick = closeMenu;
         document.onkeydown = (e) => {
@@ -1645,6 +1760,7 @@
         $("tech").onclick = () => {
           const on = document.body.classList.toggle("tech");
           $("tech").setAttribute("aria-pressed", on);
+          closeMenu();
         };
         fresh();
       }
