@@ -209,6 +209,11 @@ def handle(message, rid, state, account, call, checkpoint, started=None):
         said, problem = verified(reading, account, state, message, history, seen)
         if problem:
             print('{"event":"unverified_reply"}', flush=True)
+            if "search" not in trace:  # the model may have known a fact it was not shown: look for its section
+                more = retrieval.select(f"{message} {reading.reply}"[:400], (), account, state.get("cited", ()), retrieval.WIDE)
+                found = list(dict.fromkeys(more + found))
+                context = {**context, "bolmeler": retrieval.lines(found), "axtarildi": True}
+                trace["sections"], seen = found, retrieval.shown(found)
             reading = model.read(message, history, {**context, "yoxlama": f"Əvvəlki cavab keçmədi ({problem}). "
                                  "Yalnız bazada və hesabda olan məbləğ və kodları yaz."}, started)
             said, problem = verified(reading, account, state, message, history, seen)

@@ -93,6 +93,17 @@ class Route(unittest.TestCase):
         self.assertEqual(len(c.seen), 2)
         self.assertIn("Operator", text)
 
+    def test_rejected_reply_gets_a_wider_search(self):
+        c = Talk()
+        self.assertNotIn("NET-28", retrieval.select("как проверить остаток трафика", (), ACCOUNTS["split"]))
+        answer = reading("answer", reply="Остаток можно проверить кодом *100#.", ids=["NET-28"])
+        text = c.turn([answer, answer], "как проверить остаток трафика")
+        self.assertIn("*100#", text)
+        self.assertEqual((len(c.seen), c.result["source_ids"]), (2, ["NET-28"]))
+        c = Talk()  # a code that exists nowhere still never reaches the subscriber
+        wrong = reading("answer", reply="Kod *987#.", ids=["NET-28"])
+        self.assertNotIn("*987#", c.turn([wrong, wrong], "как проверить остаток трафика"))
+
     def test_no_time_for_the_second_search(self):
         c = Talk()
         text = c.turn([reading("answer", search="Kinon və Kinon Plus idman kanalı"), model.Unavailable("time")], "futbol yayimi ucun abune")
