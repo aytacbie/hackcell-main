@@ -42,8 +42,8 @@ Birinci əmr pulsuzdur və modelsiz işləyir: 10 açıq ssenari, ödəniş və 
 
 1. `main.py` sorğunu qəbul edir. Eyni `request_id` və eyni giriş kodu gəlibsə, saxlanmış cavabı qaytarır. Söhbət kilidlənir, `GET /account` oxunur.
 2. `brain.py` üç paketin hər biri üçün uyğunluğu və ödəniş bölgüsünü **modeldən əvvəl** hesablayır.
-3. `model.py` bir çağırışda mesajı, söhbəti, bu hesablamaları və bütün bilik bazasını göndərir. Model istəyi, razılığı, şərtləri, cavabı və mənbələri strukturlaşdırılmış JSON-da qaytarır. Baza kiçik olduğu üçün (təxminən 27 min token, keşdən oxunur) axtarış yoxdur, yəni lazımi bölmənin tapılmaması riski də yoxdur. Baza böyüyəndə `knowledge.py`-dəki axtarış modeldən əvvəl işə salınmalıdır.
-4. `brain.py` nəticəni yoxlayır: mənbə kodları mövcud olmalı, məbləğlər və USSD kodları bazada və ya hesabda təsdiqlənməlidir. `pairs.py` paketin həcmini, qiymətini və müddətini birlikdə tutuşdurur: 6 GB-ın qiyməti 3 GB üçün keçmir. Keçməsə, bir dəfə yenidən soruşulur, yenə keçməsə, cavab göndərilmir.
+3. `retrieval.py` bilik bazasından mesaja uyğun 16 bölməni seçir (aşağıda: RAG). `model.py` bir çağırışda mesajı, söhbəti, bu hesablamaları və seçilmiş bölmələri göndərir. Model istəyi, razılığı, şərtləri, cavabı və mənbələri strukturlaşdırılmış JSON-da qaytarır.
+4. `brain.py` nəticəni yoxlayır: mənbə kodu modelə göstərilən bölmələrdən olmalı, məbləğlər və USSD kodları bazada və ya hesabda təsdiqlənməlidir. `pairs.py` paketin həcmini, qiymətini və müddətini birlikdə tutuşdurur: 6 GB-ın qiyməti 3 GB üçün keçmir. Keçməsə, bir dəfə yenidən soruşulur, yenə keçməsə, cavab göndərilmir.
 5. `payment.py` təklifi, bölgünü və nəticəni yazır. Model bu mətnləri yazmır.
 
 Alış yalnız bunların hamısı doğru olanda gedir: əvvəlki cavabda təklif göstərilib, razılıq birmənalıdır, mesajda yeni şərt və sual yoxdur, pulqabı qadağan edilməyib, hesabın versiyası və qalıqları dəyişməyib.
@@ -51,6 +51,15 @@ Alış yalnız bunların hamısı doğru olanda gedir: əvvəlki cavabda təklif
 Nəticə itəndə (503, bağlantı) qəbz `GET /account` ilə yoxlanılır. Yenə aydın deyilsə, növbəti mesajda hesabın versiyası alışın olub-olmadığını göstərir. İkinci ödəniş göndərilmir.
 
 Giriş kodu modelə, jurnala və bazaya yazılmır, təkrarı tanımaq üçün yalnız SHA-256 izi saxlanır. Kart nömrəsinə bənzər rəqəmlər modelə getməzdən əvvəl gizlədilir.
+
+## RAG
+
+- **Daimi hissə (keşdə):** qaydalar, 14 tarif və paket, əsas dəstək. "Ən ucuzu", "ən böyüyü" kimi suallar axtarışdan asılı deyil.
+- **Axtarış:** söz və üçhərfli hissələr üzrə BM25, nəticələr RRF ilə birləşdirilir. Sorğuya əvvəlki mesaj, hesabın vəziyyəti (bağlı xətt, rominq) və son istinad edilmiş bölmələr də qatılır. Kiril yazısı latına çevrilir.
+- **İkinci axtarış:** lazım olan fakt gəlməyibsə, model mövzunu ədəbi dildə yazır, proqram bir dəfə yenidən axtarır. Məna fərqini (məsələn, "futbol" və "Setanta Sports") bu addım həll edir.
+- **Yoxlama:** modelə göstərilməyən bölmə, qiymət və kod sübut sayılmır.
+
+`python measure_retrieval.py` axtarışı pulsuz ölçür: cavabı daimi hissədə olmayan 92 öz sualımızdan 87-də lazımi bölmələr ilk 16-dadır. 3 000 süni bölmə əlavə edəndə birinci axtarış 76 sualda tapır, vaxt 10 ms civarındadır. Çox böyük bazada embedding və yenidən sıralama da lazım olacaq. `AYLA_RAG=off` müqayisə üçün bütün bazanı göndərir.
 
 ## Əlavə funksiya: Pulum hara gedir?
 

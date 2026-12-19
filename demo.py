@@ -12,8 +12,9 @@ from hp_client import request
 
 HERE = Path(__file__).resolve().parent
 os.chdir(HERE)
-if (HERE / ".env").exists():
-    for line in (HERE / ".env").read_text(encoding="utf-8").splitlines():
+ENV = Path(os.getenv("AYLA_ENV_FILE") or HERE / ".env")  # the key may stay in another folder
+if ENV.exists():
+    for line in ENV.read_text(encoding="utf-8").splitlines():
         if "=" in line and not line.lstrip().startswith("#"):
             key, value = line.split("=", 1)
             if value.strip():
@@ -54,8 +55,8 @@ with tempfile.TemporaryDirectory() as tmp:
         if testing:
             os.environ["AYLA_CHAT"] = url + "/chat"
             checks = [["check_public.py", "--url", url + "/chat"], ["-m", "unittest", "test_backend"],
-                      ["-m", "unittest", "test_dialogue"], ["-m", "unittest", "test_brain"], ["-m", "unittest", "test_link"], ["-m", "unittest", "test_budget"], ["-m", "unittest", "test_pairs"]]
-            with ThreadPoolExecutor(7) as pool:
+                      ["-m", "unittest", "test_dialogue"], ["-m", "unittest", "test_brain"], ["-m", "unittest", "test_link"], ["-m", "unittest", "test_budget"], ["-m", "unittest", "test_pairs"], ["-m", "unittest", "test_retrieval"]]
+            with ThreadPoolExecutor(8) as pool:
                 done = list(pool.map(lambda a: subprocess.run([sys.executable, *a], capture_output=True, text=True, encoding="utf-8"), checks))
             for args, result in zip(checks, done):
                 print("==", " ".join(args[-1:]), "OK" if result.returncode == 0 else "XƏTA")

@@ -13,11 +13,11 @@ from payment import PACKS
 from service import Store
 
 
-def reading(action, pack="none", consent="none", reply="", ids=(), new=False, question=False, keep=False, charge=(None, "unknown"), **cond):
+def reading(action, pack="none", consent="none", reply="", ids=(), new=False, question=False, keep=False, charge=(None, "unknown"), search="", **cond):
     base = dict(gb=None, min_gb=None, days=None, budget_qepik=None, budget_removed=False, wallet_allowed=None)
     return Reading(action=action, pack_id=pack, consent=consent, new_condition=new, asks_question=question, keep_offer=keep,
                    conditions=Conditions(**{**base, **cond}), charge=Charge(amount_qepik=charge[0], period=charge[1]),
-                   reply=reply, source_ids=list(ids))
+                   search=search, reply=reply, source_ids=list(ids))
 
 
 OFFER = reading("offer", "NET-01")

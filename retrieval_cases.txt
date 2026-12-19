@@ -1,0 +1,108 @@
+# question | account | needed sections: "/" = either one, "," = all. Written before the search was tuned.
+3 gb elave paket necheyedi | standard | NET-01
+6 gb internet paketi nece manatdi | standard | NET-02
+heftelik internet paketi varmi | standard | NET-09
+gunluk internet paketleri hansilardi | standard | NET-12, NET-13
+1 saatliq limitsiz internet | standard | NET-16
+3 saatlıq limitsiz paketi necə alım | standard | NET-17
+мне нужен большой пакет интернета на месяц | standard | NET-04/NET-05/NET-03
+сколько стоит пакет 12 гб | standard | NET-03
+how much is the 56 GB pack | standard | NET-05
+en boyuk internet paketi hansidi | standard | NET-05
+1.5 gb ayliq paket niye almaq olmur | standard | NET-06
+paketin yenilenmesini nece dayandirim, qaliq qalsin | standard | NET-07
+paketmi uzatmasnlar amma qalanni isletmk isteyrem | weekly | NET-10
+heftelik paketi indi legv etmek isteyirem | weekly | NET-11
+gunluk paketi nece sondurum | standard | NET-14/NET-15
+как отключить пакет интернета | standard | NET-07/NET-29
+butun paketlerimi silin | standard | NET-29
+bir nece paket alsam hansi yenilenecek | standard | NET-25
+6 gb dan 3 gb a kece bilerem | used94 | NET-24
+paketim bitdi ne edim | standard | NET-08
+internetim niye tez bitir | standard | NET-30
+qalan internetimi nece yoxlayim | standard | NET-28
+как проверить остаток трафика | standard | NET-28
+istifade etmediyim internet novbeti aya kecir | standard | NET-26
+teams ucun paket var | standard | NET-19/NET-20/NET-21
+hefte sonu limitsiz internet | standard | NET-23
+mene endirim mesaji gelib paket ucun | standard | NET-31/TAR-04
+digimax tarifleri hansilardi | standard | DM-04/DM-05/DM-03
+digimax 10 gb ne verir | standard | DM-05
+digimax 25 necheyedi | standard | DM-06
+gunluk tarif var | standard | DM-01
+heftelik tarif lazimdi | standard | DM-02
+digimaxa nece qosulum | standard | DM-07
+premium plus 60 | standard | PP-01
+ən çox internet verən tarif hansıdır | standard | PP-02
+loyalliq proqrami nedir | standard | PP-03
+supersen tarifine kecmek isteyirem | standard | OLD-01, OLD-02/OLD-03
+istesen tarifi | standard | OLD-05
+genc ol tarifi necheyedi | standard | OLD-06
+bolge tarifi | standard | OLD-07
+tarifi deyissem bonuslarim itecek | standard | TAR-02
+tarifi deyissem aldigim paket itecek | standard | TAR-03
+deqiqelerimi internete cevirmek olar | standard | TAR-01
+pulum catmadi tarif yenilenmedi | standard | TAR-05
+tarifi vaxtindan evvel yenileye bilerem | standard | TAR-06
+sheher nomresine zeng deqiqelere daxildi | standard | TAR-08
+hansi tarifde oldugumu nece bilim | standard | TAR-09/BAL-03
+tarif aktiv olmur | standard | TAR-10
+tarifin icindeki deqiqeler kime zenge aiddir | standard | GEN-03
+050 nomresi azercelldir | standard | GEN-04
+balansimi nece yoxlayim | standard | BAL-01/BAL-02
+как узнать баланс | standard | BAL-01/BAL-02
+xaricde balansi nece oyrenim | standard | BAL-04
+balans mesajlari rus dilinde gelir | standard | BAL-06
+10 manat yuklesem nomrem nece gun isleyer | standard | PAY-01
+22 manat yuklesem nece gun olar | standard | PAY-02
+50 manat yuklesem | standard | PAY-02
+kartla balansi nece artirim | standard | PAY-04
+karti 3 defe sehv yigdim bloklandi | standard | PAY-06
+onlayn odedim pul gelmeyib | standard | PAY-03
+xaricde balans yuklemek olar | offline | PAY-05
+asan imza odedim nomrem aktiv olur | standard | PAY-07
+pulum var e niye paket almr | blocked | LINE-03
+Mobil balansımda 15 manat var. Niyə paket ala bilmirəm? | blocked | LINE-03
+zeng ede bilmirem | blocked | LINE-03
+nomremi nece acim | blocked | LINE-04/LINE-03
+nece ay odemesem nomre baglanar | standard | LINE-05
+номер заблокирован что делать | blocked | LINE-03/LINE-04
+operatorla nece danisim | standard | SUP-01/SUP-02
+musteri xidmetlerinin nomresi | standard | SUP-02
+sheher telefonundan size nece zeng edim | standard | SUP-04
+ofisiniz hardadi | standard | SUP-06
+mail yazmaq isteyirem size | standard | SUP-05
+turkiyedeyem sebeke cekmr | offline | ROAM-02
+xarice gedirem ne etmeliyem | standard | ROAM-01
+в турции нет сети | offline | ROAM-02
+Türkiyədə bir MB internet neçəyədir? | standard | ROAM-06
+xaricde sms gelmir | standard | ROAM-04
+rominqde cox pul gedir | standard | ROAM-05
+mobile data abroad is too expensive | standard | ROAM-05/ROAM-06
+telefonum esim destekleyir | standard | ESIM-01
+esime nece kecim | standard | ESIM-02
+telefonu deyisdim esimi nece kocurum | standard | ESIM-04
+qr kodu itirmisem | standard | ESIM-05
+telefonum itib esim | standard | ESIM-07
+sim kartim itib tezesini nece alim | standard | SIM-01
+atamin yerine sim karti men ala bilerem | standard | SIM-03
+fakturali xetden fakturasiza kecmek | standard | MIG-01
+asan imza nece alinir | standard | ID-01/ID-03
+asan imza ayda nece manatdi | standard | ID-02
+asan imza legv etmek | standard | OFF-01/OFF-02
+kinon qiymeti | standard | KIN-01
+kinonu nece legv edim | standard | KIN-04
+kinonu televizorda baxmaq olar | standard | KIN-07
+futbol yayimi ucun abune | standard | KIN-06
+yandex plus necheyedi | standard | YAN-02
+yandex plusu sondurmek | standard | YAN-06
+balansimdan hergun 35 qepik gedir | standard | VAS-03/VAS-04
+4000 nomresinden sms gelir | standard | VAS-04
+balansimdan ozu pul cixir | standard | VAS-01
+у меня снимают деньги каждый день | standard | VAS-01
+beat media abuneliyini dayandir | standard | VAS-09/VAS-10
+infocell nedir | standard | VAS-12
+eve internet cekdirmek | standard | FIB-01
+ev interneti ucun hansi senedler lazimdi | standard | FIB-03
+optik internetle tv | standard | FIB-06/FIB-07
+adsl den optike kecid | standard | FIB-02

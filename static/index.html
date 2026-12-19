@@ -1189,6 +1189,14 @@
               ),
             );
           }
+          if (d.trace?.sections && !d.repeated)
+            b.append(
+              el(
+                "div",
+                "trace",
+                `Axtarış (RAG): 161 bölmədən ${d.trace.sections.length} seçildi: ${d.trace.sections.join(", ")}.${d.trace.search ? ` İkinci axtarış: “${d.trace.search}”.` : ""}`,
+              ),
+            );
           if (d.account?.log) {
             const a = d.account,
               names = {

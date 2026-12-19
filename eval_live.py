@@ -134,17 +134,18 @@ if __name__ == "__main__":
     p.add_argument("--effort")
     p.add_argument("--model")
     p.add_argument("--thinking")
+    p.add_argument("--rag", choices=["on", "off"], help="off: the whole base in the prompt, for comparison")
     p.add_argument("--repeat", type=int, default=1)
     p.add_argument("--only", help="part of a case name")
     p.add_argument("--fresh", action="store_true", help="ignore recorded answers")
     p.add_argument("--max", type=float, default=.25, help="stop after this many dollars")
     args = p.parse_args()
-    env = Path(__file__).with_name(".env")
+    env = Path(os.getenv("AYLA_ENV_FILE") or Path(__file__).with_name(".env"))
     if env.exists():
         for line in env.read_text(encoding="utf-8").splitlines():
             if "=" in line and not line.startswith("#") and line.split("=", 1)[1].strip():
                 os.environ.setdefault(*[x.strip() for x in line.split("=", 1)])
-    for key in ("effort", "model", "thinking"):
+    for key in ("effort", "model", "thinking", "rag"):
         if getattr(args, key):
             os.environ["AYLA_" + key.upper()] = getattr(args, key)
     import model

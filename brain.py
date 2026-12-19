@@ -8,6 +8,7 @@ import time
 import charges
 import manager
 import model
+import retrieval
 from pairs import mismatch
 from knowledge import KB, answer
 from payment import PACKS, balances, budget_advice, confirm, money, quote, reconcile, settled
@@ -16,7 +17,7 @@ HISTORY = 10
 NO_OFFER = "Hazırda qüvvədə olan təklif yoxdur, yeni ödəniş edilmədi. Hansı paketi istədiyinizi yazın, yeni təklif hazırlayım."
 AMOUNT = re.compile(r"(\d+(?:[.,]\d{1,2})?)\s*(?:AZN|manat|₼)", re.I)
 CODE = re.compile(r"\*\d[\d*]*#?")
-PRICES = {float(n.replace(",", ".")) for row in KB.values() for n in AMOUNT.findall(row["text"])}
+MISSING = answer("Dəqiq məlumatı bilik bazasında təsdiqləyə bilmədim. Onlayn dəstəkdə “Operator” yazın.", "SUP-01", "HP-08")
 
 
 def status(account, state, pack_id):
@@ -70,23 +71,25 @@ def join(*results):
     return answer(" ".join(r["reply"].strip() for r in results), *[i for r in results for i in r["source_ids"]])
 
 
-def verified(reading, account, state, message, history):
-    """Evidence must exist, and service codes must be copied from it. Returns (result, problem)."""
-    ids = [i for i in dict.fromkeys(reading.source_ids) if i in KB][:5]
+def verified(reading, account, state, message, history, shown=None):
+    """Evidence must be among the sections the model was shown, and codes and amounts copied from them. Returns (result, problem)."""
+    shown = {k: KB[k] for k in (shown or KB)}
+    ids = [i for i in dict.fromkeys(reading.source_ids) if i in shown][:5]
     reply = re.sub(r"\s*\[[A-Z]+-\d+\]", "", reading.reply).strip()
     problem = None
     for code in CODE.findall(reply):
         if any(code in KB[i]["text"] for i in ids):
             continue
-        owners = [k for k, v in KB.items() if code in v["text"]]
+        owners = [k for k, v in shown.items() if code in v["text"]]
         if not owners:
             problem = f"unknown code {code}"
         elif len(owners) == 1:
             ids.append(owners[0])
-    # Amounts may come from any price in the base, any number in the cited sections, the account or the dialogue.
+    # Amounts may come from any price in the shown sections, any number in the cited sections, the account or the dialogue.
     near = " ".join([KB[i]["text"] for i in ids] + [balances(account), message] + [" ".join(h) for h in history[-8:]]
                     + [status(account, state, k)["veziyyet"] for k in PACKS])
-    numbers = {float(n.replace(",", ".")) for n in re.findall(r"\d+(?:[.,]\d{1,2})?", near)} | PRICES
+    numbers = {float(n.replace(",", ".")) for n in re.findall(r"\d+(?:[.,]\d{1,2})?", near)} | {
+        float(n.replace(",", ".")) for v in shown.values() for n in AMOUNT.findall(v["text"])}
     base = {p / 100 for _, _, p in PACKS.values()} | {account["mobile_q"] / 100, account["wallet_q"] / 100} | {
         float(n.replace(",", ".")) for n in AMOUNT.findall(reply + " " + message)} & numbers
     derived = {round(abs(a + sign * b), 2) for a in base for b in base for sign in (1, -1)}
@@ -187,16 +190,29 @@ def handle(message, rid, state, account, call, checkpoint, started=None):
         note = done
     message = model.hide(message)
     try:
-        context = facts(account, state)
+        found = retrieval.select(message, history, account, state.get("cited", ()))
+        context = {"bolmeler": retrieval.lines(found), **facts(account, state)}
         reading = ask(message, history, context, started)
-        said, problem = verified(reading, account, state, message, history)
+        wanted = reading.search.strip()[:200]
+        if wanted and reading.action in ("answer", "check", "offer"):
+            # The model saw that the fact is missing and named it in clean Azerbaijani: search once more, then answer.
+            more = retrieval.select(message, history, account, state.get("cited", ()), extra=wanted)
+            found = list(dict.fromkeys(more + found))
+            context = {**context, "bolmeler": retrieval.lines(found), "axtarildi": True}
+            reading = model.read(message, history, context, started)
+            trace["search"] = wanted
+        trace["sections"] = found
+        shown = [*retrieval.PINNED, *found]
+        said, problem = verified(reading, account, state, message, history, shown)
         if problem:
             print('{"event":"unverified_reply"}', flush=True)
             reading = model.read(message, history, {**context, "yoxlama": f"Əvvəlki cavab keçmədi ({problem}). "
                                  "Yalnız bazada və hesabda olan məbləğ və kodları yaz."}, started)
-            said, problem = verified(reading, account, state, message, history)
+            said, problem = verified(reading, account, state, message, history, shown)
             if problem:
-                said = answer("Dəqiq məlumatı bilik bazasında təsdiqləyə bilmədim. Onlayn dəstəkdə “Operator” yazın.", "SUP-01", "HP-08")
+                said = MISSING
+        if reading.action == "answer" and not said["reply"]:
+            said = MISSING
         trace.update(action=reading.action, consent=reading.consent, new_condition=reading.new_condition,
                      pack=reading.pack_id)
         result = decide(reading, rid, state, account, call, checkpoint, said)
@@ -204,11 +220,12 @@ def handle(message, rid, state, account, call, checkpoint, started=None):
             state["charge"] = [reading.charge.amount_qepik, reading.charge.period]
             trace["card"] = charges.card(*state["charge"], account)
         elif reading.action == "answer":
-            found = charges.narrowed(state.get("charge"), account, result["reply"], result["source_ids"])
-            if found:
-                trace["card"] = charges.card(*state["charge"], account, found)
+            services = charges.narrowed(state.get("charge"), account, result["reply"], result["source_ids"])
+            if services:
+                trace["card"] = charges.card(*state["charge"], account, services)
         else:
             state.pop("charge", None)
+        state["cited"] = list(dict.fromkeys([i for i in result["source_ids"] if i not in retrieval.PINNED] + state.get("cited", [])))[:4]
         if note and reading.action == "confirm":
             result = None
     except model.Refused:
