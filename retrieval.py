@@ -12,6 +12,7 @@ import os
 import re
 import threading
 from collections import Counter, defaultdict
+from itertools import zip_longest
 from knowledge import KB, grams, norm, tokens
 
 FULL = os.getenv("AYLA_RAG") == "off"  # the whole base in every request, to compare the two ways
@@ -27,7 +28,16 @@ HOT = tuple(k for k in (
     "VAS-01",                                                                 # unknown charges: our own feature starts here
     "PAY-02", "ROAM-06",                                                      # facts the base says it does not have
 ) if k in KB)
-TOPICS = list(dict.fromkeys(v["topic"] for v in KB.values()))
+TITLES = 400  # a larger base shows the model its topics only
+
+
+def contents(kb=KB):
+    """Table of contents of what has to be searched for. The model picks titles from it when the first search misses."""
+    topics = {}
+    for k, v in kb.items():
+        if k not in HOT:
+            topics.setdefault(v["topic"], []).append(v["title"])
+    return "\n".join(f"- {t}" + (": " + "; ".join(titles) if len(kb) <= TITLES else "") for t, titles in topics.items())
 
 CYRILLIC = dict(zip("абвгдеёжзийклмнопрстуфхцчшщъыьэюя",
                     "a b v g d e e j z i y k l m n o p r s t u f x s c s s  i  e u a".split(" ")))
@@ -134,6 +144,12 @@ def select(message, history=(), account=None, cited=(), top=None):
         if k not in chosen:
             chosen.append(k)
     return chosen
+
+
+def again(query, account=None, cited=()):
+    """Second search: the model may name several titles, each gets its own places."""
+    found = [select(part, (), account, cited, WIDE) for part in [p for p in query.split(";") if p.strip()][:3]]
+    return list(dict.fromkeys(k for row in zip_longest(*found) for k in row if k))[:WIDE + 6]
 
 
 def lines(ids):

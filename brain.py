@@ -196,7 +196,7 @@ def handle(message, rid, state, account, call, checkpoint, started=None):
         wanted = reading.search.strip()[:200]
         if wanted and reading.action in ("answer", "check", "offer"):
             # The model saw that the fact is missing and named it in clean Azerbaijani: search once more, then answer.
-            more = retrieval.select(wanted, (), account, state.get("cited", ()), retrieval.WIDE)
+            more = retrieval.again(wanted, account, state.get("cited", ()))
             wider = list(dict.fromkeys(more + found))
             context = {**context, "bolmeler": retrieval.lines(wider), "axtarildi": True}
             try:

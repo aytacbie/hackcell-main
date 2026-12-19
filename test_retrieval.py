@@ -29,6 +29,17 @@ class Search(unittest.TestCase):
                             ("ev interneti yeni qoşulma", "FIB-01")):
             self.assertIn(need, retrieval.select(query, top=retrieval.WIDE), query)
 
+    def test_titles_from_the_contents_lead_to_their_sections(self):
+        contents = retrieval.contents()
+        for k, v in KB.items():
+            if k not in retrieval.HOT:
+                self.assertIn(v["title"], contents)
+                self.assertIn(k, retrieval.again(f"{v['topic']} {v['title']}")[:6], k)
+        both = retrieval.again("Kinon və Kinon Plus Setanta Sports + TV; Aztelekom ev interneti Optik internet və TV")
+        self.assertTrue({"KIN-06", "FIB-06"} <= set(both[:4]))
+        large = retrieval.contents({**KB, **{f"X-{i}": {"topic": f"T{i % 9}", "title": f"Başlıq {i}", "text": ""} for i in range(900)}})
+        self.assertLess(len(large), 3000)
+
     def test_account_state_and_dialogue_help(self):
         self.assertIn("LINE-03", retrieval.HOT)
         self.assertIn("ROAM-02", retrieval.select("internet islemir", (), ACCOUNTS["offline"]))

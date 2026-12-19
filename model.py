@@ -7,7 +7,7 @@ import time
 from typing import Literal
 import anthropic
 from pydantic import BaseModel
-from retrieval import TOPICS, lines, shown
+from retrieval import contents, lines, shown
 
 MODEL = os.getenv("AYLA_MODEL", "claude-sonnet-5-5")
 # Accuracy is worth 15 points and breaks ties, speed is worth 5: think first, then be quick.
@@ -91,7 +91,9 @@ budget_removed=true abunəçi büdcə məhdudiyyətini götürürsə.
 
 # search
 Bilik bazasının hamısını görmürsən: aşağıdakı daimi bölmələri və "bolmeler"-i görürsən. Cavaba lazım olan fakt onlarda yoxdursa,
-uydurma və "bazada yoxdur" demə: search-a axtarılan mövzunu ədəbi Azərbaycan dilində, səhvsiz, 3–8 sözlə yaz, uyğun mövzunun adını da əlavə et, reply-ı boş saxla.
+uydurma və "bazada yoxdur" demə: mündəricatda cavabın ola biləcəyi 1–3 başlığı tap, mövzu adı ilə birlikdə search-a
+olduğu kimi yaz ("mövzu başlıq; mövzu başlıq"), reply-ı boş saxla. Abunəçinin sözü başlıqda olmaya bilər, mənaca uyğununu seç (məsələn, məhsulun və ya kanalın adı).
+Uyğun başlıq yoxdursa, axtarılanı ədəbi Azərbaycan dilində 3–8 sözlə yaz.
 Proqram yenidən axtarıb nəticəni sənə qaytaracaq. Fakt varsa, yaxud dəqiqləşdirici sual, imtina, mövzudan kənar mesaj və hesabdan
 oxunan cavab üçün search boş sətirdir. "axtarildi" true olanda ikinci axtarış artıq aparılıb: search boş qalsın, mövcud bölmələrlə
 cavab ver, fakt yenə yoxdursa, bazada olmadığını de.
@@ -122,7 +124,7 @@ Yalnız hesabdan oxunan məlumat, dəqiqləşdirici sual və mövzudan kənar me
 
 SYSTEM = [{"type": "text", "cache_control": {"type": "ephemeral", "ttl": "1h"},
            "text": RULES + "\n# Daimi bölmələr: qaydalar, tariflər və paketlər\n" + "\n".join(lines(shown(())))
-                   + "\n\n# Bazadakı mövzular (search üçün)\n" + "; ".join(TOPICS)}]
+                   + "\n\n# Axtarılan bölmələrin mündəricatı (yalnız başlıqlar, search üçün)\n" + contents()}]
 
 
 class Unavailable(Exception):

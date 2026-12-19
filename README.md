@@ -63,7 +63,7 @@ Giriş kodu modelə, jurnala və bazaya yazılmır, təkrarı tanımaq üçün y
 
 - **Axtarış:** üç sıralama RRF ilə birləşdirilir: tam sözlər (BM25), üçhərfli hissələr (yazı səhvi, şəkilçi) və məna (vektor bazası). Kiril yazısı latına çevrilir. Hazır söz lüğəti yoxdur.
 - **Vektor bazası:** `vectors.py`, sqlite-vec, bir fayl (`vectors.sqlite3`), ayrıca server istəmir. Vektorları `multilingual-e5-small` bu kompüterdə hesablayır, mesaj bunun üçün heç yerə göndərilmir. Baza dəyişəndə yalnız yeni və dəyişmiş bölmələr yenidən hesablanır.
-- **İkinci axtarış:** lazım olan fakt gəlməyibsə, model mövzunu ədəbi dildə yazır və proqram bir dəfə daha geniş axtarır. Vaxt çatmasa, müştəri dəstəyə yönəldilir.
+- **İkinci axtarış:** lazım olan fakt gəlməyibsə, model bazanın mündəricatından uyğun başlıqları seçir və proqram bir dəfə daha geniş axtarır. Vaxt çatmasa, müştəri dəstəyə yönəldilir.
 - **Yoxlama:** modelə göstərilməyən bölmə, qiymət və kod sübut sayılmır.
 - **Ölçü:** `python measure_retrieval.py` (pulsuz) RAG-ı 212 öz sualımızda, onların səhv yazılmış variantında və 11 açıq sualda yoxlayır. `AYLA_RAG=off` müqayisə üçün bütün bazanı göndərir.
 - **Böyük baza:** söz indeksi tərsinədir. Vektor axtarışı 50 000 süni vektorda təxminən 35 ms çəkir. Milyonlarla bölmə üçün yalnız `VectorDB` sinfini ayrıca vektor serveri ilə əvəz etmək lazımdır.
