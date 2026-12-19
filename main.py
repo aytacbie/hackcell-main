@@ -15,6 +15,7 @@ import brain
 import budget
 import link
 import model
+import retrieval
 from hp_client import BASE, request
 from knowledge import KB, answer
 from payment import PACKS
@@ -43,12 +44,13 @@ def stay_awake():
 
 @asynccontextmanager
 async def lifespan(_):
+    retrieval.kind()  # load the search before the first message, not during it
     model.keep_warm()
     Thread(target=stay_awake, daemon=True).start()
     yield
 
 
-app = FastAPI(title="Hackcell", version="0.6", lifespan=lifespan)
+app = FastAPI(title="Hackcell", version="0.7", lifespan=lifespan)
 
 
 class Turn(BaseModel):
@@ -67,6 +69,7 @@ async def invalid(_, exc):
 @app.get("/health")
 def health():
     return {"status": "ok", "engine": "llm" if model.enabled() else "offline", "model": model.MODEL,
+            "search": retrieval.kind(),
             "accounts": "local" if BASE.startswith(("http://127.0.0.1", "http://localhost")) else "organizer"}
 
 

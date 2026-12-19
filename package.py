@@ -14,7 +14,7 @@ if not re.fullmatch(r"T\d\d", code):
 name, url = (sys.argv[2:4] + ["", ""])[:2]
 if url and not re.fullmatch(r"https://[^\s/?#@]+(/[^\s?#]*)?/chat", url):
     sys.exit("Ünvan https:// ilə başlamalı, /chat ilə bitməli və parametrsiz olmalıdır.")
-SKIP = {".venv", "__pycache__", ".git", ".env", ".eval_cache.json", "NUMAYIS.md", "RAG_SINAQ.bat", "RAG_MUQAYISE.bat", f"{code}.txt"}
+SKIP = {".venv", "models", "__pycache__", ".git", ".env", ".eval_cache.json", "NUMAYIS.md", "RAG_SINAQ.bat", "RAG_MUQAYISE.bat", f"{code}.txt"}
 target = HERE / f"{code}.zip"
 files = [f for f in sorted(HERE.rglob("*")) if f.is_file() and not SKIP & set(f.relative_to(HERE).parts)
          and ".sqlite3" not in f.name and f.suffix not in (".zip", ".log")]

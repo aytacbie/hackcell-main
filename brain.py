@@ -71,9 +71,9 @@ def join(*results):
     return answer(" ".join(r["reply"].strip() for r in results), *[i for r in results for i in r["source_ids"]])
 
 
-def verified(reading, account, state, message, history, shown=None):
+def verified(reading, account, state, message, history, seen=None):
     """Evidence must be among the sections the model was shown, and codes and amounts copied from them. Returns (result, problem)."""
-    shown = {k: KB[k] for k in (shown or KB)}
+    shown = {k: KB[k] for k in (seen or KB)}
     ids = [i for i in dict.fromkeys(reading.source_ids) if i in shown][:5]
     reply = re.sub(r"\s*\[[A-Z]+-\d+\]", "", reading.reply).strip()
     problem = None
@@ -196,19 +196,22 @@ def handle(message, rid, state, account, call, checkpoint, started=None):
         wanted = reading.search.strip()[:200]
         if wanted and reading.action in ("answer", "check", "offer"):
             # The model saw that the fact is missing and named it in clean Azerbaijani: search once more, then answer.
-            more = retrieval.select(message, history, account, state.get("cited", ()), extra=wanted)
-            found = list(dict.fromkeys(more + found))
-            context = {**context, "bolmeler": retrieval.lines(found), "axtarildi": True}
-            reading = model.read(message, history, context, started)
-            trace["search"] = wanted
+            more = retrieval.select(wanted, (), account, state.get("cited", ()), retrieval.WIDE)
+            wider = list(dict.fromkeys(more + found))
+            context = {**context, "bolmeler": retrieval.lines(wider), "axtarildi": True}
+            try:
+                reading, found = model.read(message, history, context, started), wider
+                trace["search"] = wanted
+            except model.Unavailable:  # no time left: what was understood stays valid, the missing fact goes to support
+                pass
         trace["sections"] = found
-        shown = [*retrieval.PINNED, *found]
-        said, problem = verified(reading, account, state, message, history, shown)
+        seen = retrieval.shown(found)
+        said, problem = verified(reading, account, state, message, history, seen)
         if problem:
             print('{"event":"unverified_reply"}', flush=True)
             reading = model.read(message, history, {**context, "yoxlama": f"Əvvəlki cavab keçmədi ({problem}). "
                                  "Yalnız bazada və hesabda olan məbləğ və kodları yaz."}, started)
-            said, problem = verified(reading, account, state, message, history, shown)
+            said, problem = verified(reading, account, state, message, history, seen)
             if problem:
                 said = MISSING
         if reading.action == "answer" and not said["reply"]:
@@ -225,7 +228,7 @@ def handle(message, rid, state, account, call, checkpoint, started=None):
                 trace["card"] = charges.card(*state["charge"], account, services)
         else:
             state.pop("charge", None)
-        state["cited"] = list(dict.fromkeys([i for i in result["source_ids"] if i not in retrieval.PINNED] + state.get("cited", [])))[:4]
+        state["cited"] = list(dict.fromkeys([i for i in result["source_ids"] if i not in retrieval.HOT] + state.get("cited", [])))[:4]
         if note and reading.action == "confirm":
             result = None
     except model.Refused:

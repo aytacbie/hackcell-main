@@ -7,7 +7,7 @@ import time
 from typing import Literal
 import anthropic
 from pydantic import BaseModel
-from retrieval import PINNED, TOPICS, lines
+from retrieval import TOPICS, lines, shown
 
 MODEL = os.getenv("AYLA_MODEL", "claude-sonnet-5-5")
 # Accuracy is worth 15 points and breaks ties, speed is worth 5: think first, then be quick.
@@ -121,7 +121,7 @@ Yalnız hesabdan oxunan məlumat, dəqiqləşdirici sual və mövzudan kənar me
 """
 
 SYSTEM = [{"type": "text", "cache_control": {"type": "ephemeral", "ttl": "1h"},
-           "text": RULES + "\n# Daimi bölmələr: qaydalar, tariflər və paketlər\n" + "\n".join(lines(PINNED))
+           "text": RULES + "\n# Daimi bölmələr: qaydalar, tariflər və paketlər\n" + "\n".join(lines(shown(())))
                    + "\n\n# Bazadakı mövzular (search üçün)\n" + "; ".join(TOPICS)}]
 
 

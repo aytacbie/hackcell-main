@@ -1,4 +1,4 @@
-# Hackcell v0.6
+# Hackcell v0.7
 
 Fakturasız xətt abunəçiləri üçün Azərbaycan dilində köməkçi. Çat səhifəsi və `POST /chat` eyni köməkçini işlədir.
 
@@ -42,7 +42,7 @@ Birinci əmr pulsuzdur və modelsiz işləyir: 10 açıq ssenari, ödəniş və 
 
 1. `main.py` sorğunu qəbul edir. Eyni `request_id` və eyni giriş kodu gəlibsə, saxlanmış cavabı qaytarır. Söhbət kilidlənir, `GET /account` oxunur.
 2. `brain.py` üç paketin hər biri üçün uyğunluğu və ödəniş bölgüsünü **modeldən əvvəl** hesablayır.
-3. `retrieval.py` bilik bazasından mesaja uyğun 16 bölməni seçir (aşağıda: RAG). `model.py` bir çağırışda mesajı, söhbəti, bu hesablamaları və seçilmiş bölmələri göndərir. Model istəyi, razılığı, şərtləri, cavabı və mənbələri strukturlaşdırılmış JSON-da qaytarır.
+3. `retrieval.py` bilik bazasından mesaja uyğun 12 bölməni seçir (aşağıda: RAG). `model.py` bir çağırışda mesajı, söhbəti, bu hesablamaları və seçilmiş bölmələri göndərir. Model istəyi, razılığı, şərtləri, cavabı və mənbələri strukturlaşdırılmış JSON-da qaytarır.
 4. `brain.py` nəticəni yoxlayır: mənbə kodu modelə göstərilən bölmələrdən olmalı, məbləğlər və USSD kodları bazada və ya hesabda təsdiqlənməlidir. `pairs.py` paketin həcmini, qiymətini və müddətini birlikdə tutuşdurur: 6 GB-ın qiyməti 3 GB üçün keçmir. Keçməsə, bir dəfə yenidən soruşulur, yenə keçməsə, cavab göndərilmir.
 5. `payment.py` təklifi, bölgünü və nəticəni yazır. Model bu mətnləri yazmır.
 
@@ -54,12 +54,19 @@ Giriş kodu modelə, jurnala və bazaya yazılmır, təkrarı tanımaq üçün y
 
 ## RAG
 
-- **Daimi hissə (keşdə):** qaydalar, 14 tarif və paket, əsas dəstək. "Ən ucuzu", "ən böyüyü" kimi suallar axtarışdan asılı deyil.
-- **Axtarış:** söz və üçhərfli hissələr üzrə BM25, nəticələr RRF ilə birləşdirilir. Sorğuya əvvəlki mesaj, hesabın vəziyyəti (bağlı xətt, rominq) və son istinad edilmiş bölmələr də qatılır. Kiril yazısı latına çevrilir.
-- **İkinci axtarış:** lazım olan fakt gəlməyibsə, model mövzunu ədəbi dildə yazır, proqram bir dəfə yenidən axtarır. Məna fərqini (məsələn, "futbol" və "Setanta Sports") bu addım həll edir.
-- **Yoxlama:** modelə göstərilməyən bölmə, qiymət və kod sübut sayılmır.
+| Hissə | Nə daxildir | Harada göndərilir |
+|---|---|---|
+| Daimi (`HOT`, 35 bölmə) | satılan paket və tariflər, alış qaydaları, bağlı xətt, dəstək | sistem mesajında, keşdən oxunur |
+| Axtarılan (12 bölmə) | qalan bütün baza | mesajla birlikdə |
+| Davam | abunəçinin öz tarifi və son cavabların mənbələri (ən çox 4) | mesajla birlikdə |
 
-`python measure_retrieval.py` axtarışı pulsuz ölçür: cavabı daimi hissədə olmayan 92 öz sualımızdan 87-də lazımi bölmələr ilk 16-dadır. 3 000 süni bölmə əlavə edəndə birinci axtarış 76 sualda tapır, vaxt 10 ms civarındadır. Çox böyük bazada embedding və yenidən sıralama da lazım olacaq. `AYLA_RAG=off` müqayisə üçün bütün bazanı göndərir.
+- **Axtarış:** tam sözlər (BM25) və üçhərfli hissələr (yazı səhvi, şəkilçi), nəticələr RRF ilə birləşdirilir. Kiril yazısı latına çevrilir. Hazır söz lüğəti yoxdur.
+- **İkinci axtarış:** lazım olan fakt gəlməyibsə, model mövzunu ədəbi dildə yazır və proqram bir dəfə daha geniş axtarır. Vaxt çatmasa, müştəri dəstəyə yönəldilir.
+- **Yoxlama:** modelə göstərilməyən bölmə, qiymət və kod sübut sayılmır.
+- **Ölçü:** `python measure_retrieval.py` (pulsuz) RAG-ı 212 öz sualımızda, onların səhv yazılmış variantında və 11 açıq sualda yoxlayır. `AYLA_RAG=off` müqayisə üçün bütün bazanı göndərir.
+- **Böyük baza:** indeks tərsinədir, 3 000 əlavə bölmə ilə axtarış bir neçə millisaniyə çəkir. Məna üzrə üçüncü sıralama (`embedder.py`, `multilingual-e5-small`) `AYLA_EMBED=1` ilə qoşulur, təxminən 600 MB yaddaş istəyir və ilkin olaraq sönülüdür.
+
+Baza dəyişəndə JSONL faylını əvəz edin və `python -m unittest test_retrieval` işlədin. Yeni satılan məhsulun kodunu `HOT` siyahısına əlavə edin.
 
 ## Əlavə funksiya: Pulum hara gedir?
 
@@ -86,4 +93,4 @@ Təhvil faylları: `python package.py T07 "Komanda adı" https://ünvan/chat` ə
 
 ## Hazır işlər
 
-HackProp dəstindən: `service.py`, `hp_client.py`, `practice.py`, `check_public.py`, sınaq JSON-ları, `kb/`, `API.md`, `Numuneler.md`. Kitabxanalar: FastAPI, Uvicorn, Pydantic, Anthropic SDK. Kod AI köməyi ilə yazılıb.
+HackProp dəstindən: `service.py`, `hp_client.py`, `practice.py`, `check_public.py`, sınaq JSON-ları, `kb/`, `API.md`, `Numuneler.md`. Kitabxanalar: FastAPI, Uvicorn, Pydantic, Anthropic SDK. İstəyə bağlı: NumPy, ONNX Runtime, Tokenizers və `intfloat/multilingual-e5-small` (MIT). Kod AI köməyi ilə yazılıb.

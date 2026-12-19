@@ -1,0 +1,4 @@
+# Yalnız AYLA_EMBED=1 üçün. Sonra: python get_embedder.py
+numpy==2.5.5
+onnxruntime==1.32.0
+tokenizers==0.23.3

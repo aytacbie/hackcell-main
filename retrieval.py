@@ -1,108 +1,144 @@
-"""Hybrid retrieval for the model route: words + character n-grams, several queries, rank fusion.
+"""RAG: choose the few sections of the knowledge base that the model reads for one message.
 
-The index is inverted, so a search touches only the postings of its own terms, not every document.
-Rules and the product catalogue are pinned: they are needed in every dialogue, and "the cheapest"
-or "the largest" cannot be answered from a top-K list.
+Two tiers. HOT sections (what we sell, how a purchase works, where to get help) are in every request, inside the cached
+system prompt, where a token costs 1/20 of a normal one. Everything else is found by search and sent with the message.
+The search joins rankings of whole words (BM25) and of three-letter pieces (typos, endings). The index is inverted, so a
+query touches only its own terms. Ranking by meaning (embedder.py) is optional: AYLA_EMBED=1.
 """
+import json
 import math
 import os
 import re
+import threading
 from collections import Counter, defaultdict
-from budget import EXTRAS, TARIFFS
-from knowledge import KB, norm
+from knowledge import KB, grams, norm, tokens
 
-TOP_K = 16
+FULL = os.getenv("AYLA_RAG") == "off"  # the whole base in every request, to compare the two ways
+TOP = int(os.getenv("AYLA_TOP", "12"))  # sections found for one message
+WIDE = 14  # second search, when the model says that the first one was not enough
+
+HOT = tuple(k for k in (
+    *(f"HP-0{i}" for i in range(1, 9)),                                       # rules of the account and of a purchase
+    "NET-01", "NET-02", "NET-03", "NET-04", "NET-05", "NET-09",               # internet packs on sale
+    "DM-01", "DM-02", "DM-03", "DM-04", "DM-05", "DM-06", "PP-01", "PP-02",   # tariffs on sale
+    "GEN-01", "NET-07", "NET-10", "NET-11", "NET-24", "NET-25",               # pack and tariff together, renewal, switching
+    "LINE-03", "LINE-04", "SUP-01", "SUP-02",                                 # blocked line, support
+    "VAS-01",                                                                 # unknown charges: our own feature starts here
+    "PAY-02", "ROAM-06",                                                      # facts the base says it does not have
+) if k in KB)
+TOPICS = list(dict.fromkeys(v["topic"] for v in KB.values()))
+
 CYRILLIC = dict(zip("абвгдеёжзийклмнопрстуфхцчшщъыьэюя",
                     "a b v g d e e j z i y k l m n o p r s t u f x s c s s  i  e u a".split(" ")))
-STOP = set("bir ve ne bu men de da ucun var ile mi niye mene nedir nece hansi olar isteyirem lazimdir".split())
-PINNED = [k for k, v in KB.items() if v["scope"] == "policy" or k in TARIFFS or k in EXTRAS] + ["GEN-01", "SUP-01"]
+GIGA = re.compile(r"(?<![^\W\d])(qb|gb|giq\w*|gig\w*)(?!\w)")
 
 
 def plain(text):
-    return "".join(CYRILLIC.get(c, c) for c in norm(text))
+    """One spelling for all: Latin letters without marks, one name for a gigabyte."""
+    return GIGA.sub("gb", "".join(CYRILLIC.get(c, c) for c in norm(text)))
 
 
-def words(text):
-    return [w[:5] for w in re.findall(r"\w+", plain(text)) if w not in STOP]
-
-
-def grams(text):
-    return [g for w in re.findall(r"\w+", plain(text)) if w not in STOP for p in [f"_{w}_"] for g in
-            (p[i:i + 3] for i in range(len(p) - 2))]
-
-
-class Field:
-    """BM25 over one kind of term."""
-    def __init__(self, texts, split):
-        self.split, self.postings, self.size = split, defaultdict(list), {}
-        for k, text in texts.items():
-            terms = Counter(split(text))
-            self.size[k] = sum(terms.values())
-            for t, n in terms.items():
-                self.postings[t].append((k, n))
-        self.mean = sum(self.size.values()) / len(self.size)
-
-    def search(self, query, limit):
-        scores, total = defaultdict(float), len(self.size)
-        for t in set(self.split(query)):
-            rows = self.postings.get(t)
-            if not rows or len(rows) > max(50, total * .4):  # a term found almost everywhere tells nothing
-                continue
-            weight = math.log(1 + (total - len(rows) + .5) / (len(rows) + .5))
-            for k, n in rows:
-                scores[k] += weight * 2.2 * n / (n + 1.2 * (.25 + .75 * self.size[k] / self.mean))
-        return sorted(scores, key=lambda k: (-scores[k], k))[:limit]
+def passage(v):
+    """A section read alone may not name its service ("Qiymət və sınaq müddəti"), so its topic goes in front."""
+    return f"{v['topic']}. {v['title']}. {v['text']}"
 
 
 class Index:
     def __init__(self, kb):
-        self.kb = kb
-        full = {k: f"{v['title']} {v['title']} {v['topic']} {v['text']}" for k, v in kb.items()}
-        self.fields = [(1.0, Field(full, words)), (1.0, Field(full, grams)),
-                       (.7, Field({k: v["title"] for k, v in kb.items()}, grams))]
+        self.ids, self.words, self.pieces = list(kb), defaultdict(list), defaultdict(list)
+        self.length, self.count = {}, {}
+        for k, v in kb.items():
+            text = passage(v)
+            terms, parts = Counter(tokens((v["title"] + " ") * 2 + text)), grams(text)
+            self.length[k], self.count[k] = sum(terms.values()), len(parts)
+            for t, n in terms.items():
+                self.words[t].append((k, n))
+            for p in parts:
+                self.pieces[p].append(k)
+        self.mean = sum(self.length.values()) / len(kb)
 
-    def search(self, queries, k=TOP_K):
-        """queries: [(text, weight)]. Reciprocal rank fusion over every query and field."""
+    def by_words(self, text):
         scores = defaultdict(float)
-        for text, weight in queries:
-            for share, field in self.fields:
-                for pos, key in enumerate(field.search(text, 50)):
-                    scores[key] += weight * share / (10 + pos)
-        return sorted(scores, key=lambda key: (-scores[key], key))[:k]
+        for t in set(tokens(text)):
+            rows = self.words.get(t, ())
+            weight = math.log((len(self.ids) + 1) / (len(rows) + .5)) * 2.2
+            for k, n in rows:
+                scores[k] += weight * n / (n + 1.2 * (.25 + .75 * self.length[k] / self.mean))
+        return scores
+
+    def by_pieces(self, text):
+        query = grams(text)
+        common = Counter(k for p in query for k in self.pieces.get(p, ()))
+        return {k: n / math.sqrt(len(query) * self.count[k]) for k, n in common.items()}
+
+    def rank(self, text, meaning=None):
+        """All sections, best first. Reciprocal rank fusion: only positions count, so the scales need no tuning."""
+        text, total = plain(text), defaultdict(float)
+        for scores in (self.by_words(text), self.by_pieces(text), meaning or {}):
+            for place, k in enumerate(sorted(scores, key=lambda k: (-scores[k], k))):
+                total[k] += 1 / (10 + place)
+        return sorted(total, key=lambda k: (-total[k], k))
 
 
 INDEX = Index(KB)
-if os.getenv("AYLA_RAG") == "off":  # whole base in the prompt: only for comparing the two ways on a small base
-    PINNED = list(KB)
+_embedder, _guard = None, threading.Lock()
+
+
+def embedder():
+    """None unless it was asked for and its files are there; search then uses words only."""
+    global _embedder
+    with _guard:
+        if _embedder is None:
+            _embedder = False
+            if os.getenv("AYLA_EMBED") == "1":
+                try:
+                    from embedder import Embedder
+                    _embedder = Embedder({k: passage(v) for k, v in KB.items()})
+                except Exception as error:  # search must never stop the assistant
+                    print(json.dumps({"event": "embedder_off", "type": type(error).__name__}), flush=True)
+        return _embedder or None
+
+
+def kind():
+    return "full" if FULL else "hybrid" if embedder() else "words"
+
+
+def rank(text):
+    engine = embedder()
+    return INDEX.rank(text, engine.scores(text) if engine else None)
 
 
 def situation(account):
     """What the account itself makes relevant, in the language of the base."""
-    parts = []
-    if account.get("line_status") == "outgoing_blocked":
-        parts.append("Birtərəfli bağlı xətt, aktiv statusun bərpası")
-    if account.get("roaming_active") is False:
-        parts.append("Rominq aktiv deyil, xaricdə şəbəkəyə qoşulmaq olmursa")
-    if account.get("packs"):
-        parts.append("Daha kiçik paket üçün 95% həddi, paketin yenilənməsini dayandırmaq")
-    return parts
-TOPICS = list(dict.fromkeys(v["topic"] for v in KB.values()))
+    return "rominq aktiv deyil, xaricdə şəbəkəyə qoşulmaq olmursa" if (account or {}).get("roaming_active") is False else ""
+
+
+def select(message, history=(), account=None, cited=(), top=None):
+    """Sections to send besides HOT: the subscriber's own tariff, recent evidence, then search results."""
+    if FULL:
+        return []
+    chosen = [k for k in dict.fromkeys([(account or {}).get("tariff"), *list(cited)[:4]]) if k in KB and k not in HOT]
+    if not re.search(r"[^\W_]{2}", message):  # "???"
+        return chosen
+    found = [k for k in rank(message) if k not in HOT]
+    if history and len(message.split()) <= 6:  # "bəs necə ləğv edim?" means nothing without the previous message
+        joined = [k for k in rank(history[-1][0] + " " + message) if k not in HOT]
+        found = [k for pair in zip(found, joined) for k in pair] or found or joined
+    if situation(account):
+        found = [k for k in rank(situation(account)) if k not in HOT][:2] + found
+    room = len(chosen) + (top or TOP)
+    for k in found:
+        if len(chosen) == room:
+            break
+        if k not in chosen:
+            chosen.append(k)
+    return chosen
 
 
 def lines(ids):
     return [f"[{k}] {KB[k]['title']}: {KB[k]['text']}" for k in ids]
 
 
-def select(message, history=(), account=None, cited=(), extra=None, k=TOP_K):
-    """Section ids for this turn besides PINNED: what was cited lately, then the best fused matches."""
-    if len(PINNED) == len(KB):
-        return []
-    queries = [(message, 1.0)]
-    if extra:  # the first wording already failed, so it only supports the new one
-        queries = [(extra, 1.5), (message, .3)]
-    if history:
-        queries.append((history[-1][0] + " " + message, .6))
-    queries += [(text, .35) for text in situation(account or {})]
-    keep = [i for i in dict.fromkeys(cited) if i in KB and i not in PINNED][:4]
-    found = [i for i in INDEX.search(queries, k + len(PINNED) + len(keep)) if i not in PINNED and i not in keep]
-    return (keep + found)[:k]
+def shown(ids):
+    """The model may cite only what it has read in this turn."""
+    return list(KB) if FULL else [*HOT, *ids]
