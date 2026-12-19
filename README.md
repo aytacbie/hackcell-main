@@ -43,7 +43,7 @@ Birinci əmr pulsuzdur və modelsiz işləyir: 10 açıq ssenari, ödəniş və 
 1. `main.py` sorğunu qəbul edir. Eyni `request_id` və eyni giriş kodu gəlibsə, saxlanmış cavabı qaytarır. Söhbət kilidlənir, `GET /account` oxunur.
 2. `brain.py` üç paketin hər biri üçün uyğunluğu və ödəniş bölgüsünü **modeldən əvvəl** hesablayır.
 3. `model.py` bir çağırışda mesajı, söhbəti, bu hesablamaları və bütün bilik bazasını göndərir. Model istəyi, razılığı, şərtləri, cavabı və mənbələri strukturlaşdırılmış JSON-da qaytarır. Baza kiçik olduğu üçün (təxminən 27 min token, keşdən oxunur) axtarış yoxdur, yəni lazımi bölmənin tapılmaması riski də yoxdur. Baza böyüyəndə `knowledge.py`-dəki axtarış modeldən əvvəl işə salınmalıdır.
-4. `brain.py` nəticəni yoxlayır: mənbə kodları mövcud olmalı, məbləğlər və USSD kodları bazada və ya hesabda təsdiqlənməlidir. Keçməsə, bir dəfə yenidən soruşulur, yenə keçməsə, cavab göndərilmir.
+4. `brain.py` nəticəni yoxlayır: mənbə kodları mövcud olmalı, məbləğlər və USSD kodları bazada və ya hesabda təsdiqlənməlidir. `pairs.py` paketin həcmini, qiymətini və müddətini birlikdə tutuşdurur: 6 GB-ın qiyməti 3 GB üçün keçmir. Keçməsə, bir dəfə yenidən soruşulur, yenə keçməsə, cavab göndərilmir.
 5. `payment.py` təklifi, bölgünü və nəticəni yazır. Model bu mətnləri yazmır.
 
 Alış yalnız bunların hamısı doğru olanda gedir: əvvəlki cavabda təklif göstərilib, razılıq birmənalıdır, mesajda yeni şərt və sual yoxdur, pulqabı qadağan edilməyib, hesabın versiyası və qalıqları dəyişməyib.

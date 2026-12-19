@@ -8,6 +8,7 @@ import time
 import charges
 import manager
 import model
+from pairs import mismatch
 from knowledge import KB, answer
 from payment import PACKS, balances, budget_advice, confirm, money, quote, reconcile, settled
 
@@ -94,7 +95,7 @@ def verified(reading, account, state, message, history):
         value = float(raw.replace(",", "."))
         if value not in numbers | derived:
             problem = f"unknown amount {raw}"
-    return answer(reply, *ids), problem
+    return answer(reply, *ids), problem or mismatch(reply)
 
 
 def restate(state, rid):
